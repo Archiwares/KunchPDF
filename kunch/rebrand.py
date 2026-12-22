@@ -76,7 +76,6 @@ EDITS = {
         ('Name="PDF4QT PageMaster"', f'Name="{PAGEMASTER}"'),
         ('Name="PDF4QT Diff"', f'Name="{DIFF}"'),
         ("'pdf4qt_default_editor.pdf' Description='PDF Document'", "'kunchpdf_default_editor.pdf' Description='Kunch PDF Document'"),
-        ("'pdf4qt_default_viewer.pdf' Description='PDF Document'", "'kunchpdf_default_viewer.pdf' Description='Kunch PDF Document'"),
     ],
     "AppxManifest.xml.in": [
         ('Name="JakubMelka.PDF4QT"', 'Name="KunchPDF.KunchPDF"'),
@@ -89,6 +88,92 @@ EDITS = {
         ('DisplayName="PDF4QT Diff"', f'DisplayName="{DIFF}"'),
     ],
 }
+
+def crlf(*lines):
+    return "\r\n".join(lines)
+
+
+# The full editor alone takes the .pdf default; the viewer is only offered under "Open with".
+# Installing the same version again replaces the installed one instead of adding a second copy.
+EDITS["WixInstaller/Product.wxs.in"] += [
+    ("<MajorUpgrade DowngradeErrorMessage=", '<MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage='),
+    (crlf("        </ProgId>",
+          "      </Component>",
+          "    </ComponentGroup>",
+          "  </Fragment>",
+          "",
+          "  <Fragment>",
+          '    <Icon Id="PDF4QT_VP_Icon.exe"'),
+     crlf("        </ProgId>",
+          '        <RegistryValue Root="HKCR" Key=".pdf\\OpenWithProgids" Name="kunchpdf_default_editor.pdf" Type="string" Value="Kunch PDF" />',
+          "      </Component>",
+          "    </ComponentGroup>",
+          "  </Fragment>",
+          "",
+          "  <Fragment>",
+          '    <Icon Id="PDF4QT_VP_Icon.exe"')),
+    (crlf("        <ProgId Id='pdf4qt_default_viewer.pdf' Description='PDF Document'>",
+          "          <Extension Id='pdf' ContentType='application/pdf'>",
+          "            <Verb Id='open' Command='Open' TargetFile='filPdf4QtViewer' Argument='\"%1\"' />",
+          "          </Extension>",
+          "        </ProgId>"),
+     crlf('        <RegistryValue Root="HKCR" Key="kunchpdf_default_viewer.pdf" Type="string" Value="Kunch PDF Document" />',
+          '        <RegistryValue Root="HKCR" Key="kunchpdf_default_viewer.pdf\\shell\\open\\command" Type="string" Value="&quot;[#filPdf4QtViewer]&quot; &quot;%1&quot;" />',
+          '        <RegistryValue Root="HKCR" Key=".pdf\\OpenWithProgids" Name="kunchpdf_default_viewer.pdf" Type="string" Value="Kunch PDF Viewer" />')),
+]
+
+# Name and version inside each .exe (shown by "Open with", Task Manager and Properties)
+RC_PROGRAMS = {
+    "Pdf4QtEditor": EDITOR,
+    "Pdf4QtViewer": VIEWER,
+    "Pdf4QtPageMaster": PAGEMASTER,
+    "Pdf4QtDiff": DIFF,
+    "Pdf4QtLaunchPad": LAUNCHPAD,
+}
+RC_TEMPLATE = """IDI_ICON1               ICON    DISCARDABLE     "app-icon.ico"
+
+1 VERSIONINFO
+FILEVERSION {commas}
+PRODUCTVERSION {commas}
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904b0"
+        BEGIN
+            VALUE "CompanyName", "Kunch PDF"
+            VALUE "FileDescription", "{name}"
+            VALUE "FileVersion", "{version}"
+            VALUE "InternalName", "{program}"
+            VALUE "LegalCopyright", "Based on PDF4QT, (c) 2018-2026 Jakub Melka and Contributors, MIT License"
+            VALUE "OriginalFilename", "{program}.exe"
+            VALUE "ProductName", "Kunch PDF"
+            VALUE "ProductVersion", "{version}"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END
+"""
+
+
+def write_version_resources():
+    cmake = (ROOT / "CMakeLists.txt").read_text(encoding="utf-8")
+    version = re.search(r"set\(PDF4QT_VERSION ([0-9.]+)\)", cmake).group(1)
+    parts = (version.split(".") + ["0"] * 4)[:4]
+    for program, name in RC_PROGRAMS.items():
+        text = RC_TEMPLATE.format(commas=",".join(parts), name=name, version=version, program=program)
+        path = ROOT / program / "icon.rc"
+        if path.read_bytes() != text.replace("\n", "\r\n").encode("ascii"):
+            path.write_bytes(text.replace("\n", "\r\n").encode("ascii"))
+            print("version resource", program, name, version)
+
 
 UPSTREAM_UPGRADE_CODE = "26336d8a-b2e7-44fc-9a73-68aa99900c7a"
 UPSTREAM_OCR_NAMESPACE = "3C6B0F0E-6E2A-4B7B-9C2D-5E4F8A1D7B21"
@@ -128,6 +213,8 @@ def main():
     if UPSTREAM_OCR_NAMESPACE in data:
         wix_cmake.write_bytes(data.replace(UPSTREAM_OCR_NAMESPACE, new_guid(UPSTREAM_OCR_NAMESPACE)).encode("utf-8"))
         print("installer: new GUID namespace of the OCR components")
+
+    write_version_resources()
 
     if problems:
         print("\n".join(problems))

@@ -7,7 +7,7 @@
   <Product Id="*" Name="Kunch PDF" Language="1033" Version="${PDF4QT_VERSION}" Manufacturer="Kunch PDF" UpgradeCode="b44782c7-d3dd-52e0-9d3a-5346ac05e11f">
     <Package Id="*" InstallerVersion="200" Compressed="yes" InstallScope="perMachine" Manufacturer="Kunch PDF" Keywords="pdf,editor,viewer" />
 
-    <MajorUpgrade DowngradeErrorMessage="A newer version of Kunch PDF is already installed." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Kunch PDF is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
     <WixVariable Id="WixUILicenseRtf" Value="explic.rtf" />
@@ -279,6 +279,7 @@ ${PDF4QT_WIX_OCR_COMPONENTS}<?endif?>
             <Verb Id='open' Command='Open' TargetFile='filPdf4QtEditor' Argument='"%1"' />
           </Extension>
         </ProgId>
+        <RegistryValue Root="HKCR" Key=".pdf\OpenWithProgids" Name="kunchpdf_default_editor.pdf" Type="string" Value="Kunch PDF" />
       </Component>
     </ComponentGroup>
   </Fragment>
@@ -293,11 +294,9 @@ ${PDF4QT_WIX_OCR_COMPONENTS}<?endif?>
         <File Id="filPdf4QtViewer" KeyPath="yes" Source="$(var.MyInstallDir)\Pdf4QtViewer.exe">
           <Shortcut Id="PDF4QT_Viewer_Shortcut" Directory="ProgramMenuDir" Name="Kunch PDF Viewer" Description="Simple PDF viewer" WorkingDirectory="INSTALLFOLDER" Icon="PDF4QT_VL_Icon.exe" IconIndex="0" Advertise="yes"/>
         </File>
-        <ProgId Id='kunchpdf_default_viewer.pdf' Description='Kunch PDF Document'>
-          <Extension Id='pdf' ContentType='application/pdf'>
-            <Verb Id='open' Command='Open' TargetFile='filPdf4QtViewer' Argument='"%1"' />
-          </Extension>
-        </ProgId>
+        <RegistryValue Root="HKCR" Key="kunchpdf_default_viewer.pdf" Type="string" Value="Kunch PDF Document" />
+        <RegistryValue Root="HKCR" Key="kunchpdf_default_viewer.pdf\shell\open\command" Type="string" Value="&quot;[#filPdf4QtViewer]&quot; &quot;%1&quot;" />
+        <RegistryValue Root="HKCR" Key=".pdf\OpenWithProgids" Name="kunchpdf_default_viewer.pdf" Type="string" Value="Kunch PDF Viewer" />
       </Component>
     </ComponentGroup>
   </Fragment>
