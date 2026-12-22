@@ -2935,7 +2935,7 @@ void PDFProgramController::onActionCloseTriggered()
 
 void PDFProgramController::onActionGetSource()
 {
-    QDesktopServices::openUrl(QUrl("https://github.com/JakubMelka/PDF4QT"));
+    QDesktopServices::openUrl(QUrl("https://github.com/Archiwares/KunchPDF"));
 }
 
 void PDFProgramController::onActionBecomeSponsor()

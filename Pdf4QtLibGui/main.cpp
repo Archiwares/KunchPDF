@@ -34,10 +34,10 @@ int main(int argc, char *argv[])
     QApplication::setAttribute(Qt::AA_DontCheckOpenGLContextThreadAffinity, true);
     QApplication application(argc, argv);
 
-    QCoreApplication::setOrganizationName("MelkaJ");
-    QCoreApplication::setApplicationName("PDF4QT Editor");
+    QCoreApplication::setOrganizationName("KunchPDF");
+    QCoreApplication::setApplicationName("Kunch PDF");
     QCoreApplication::setApplicationVersion("1.0.0");
-    QApplication::setApplicationDisplayName(QApplication::translate("Application", "PDF4QT Editor"));
+    QApplication::setApplicationDisplayName(QApplication::translate("Application", "Kunch PDF"));
     QCommandLineParser parser;
     QCommandLineOption configPath = pdf::PDFSettings::getConfigPathOption();
     parser.setApplicationDescription(QCoreApplication::applicationName());

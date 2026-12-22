@@ -1062,7 +1062,7 @@ void PDFSidebarWidget::openAttachment(const pdf::PDFFileSpecification* fileSpeci
         tempPath = QDir::tempPath();
     }
 
-    const QString attachmentDirectoryName = QString("%1/PDF4QT/Attachments/%2").arg(tempPath, QUuid::createUuid().toString(QUuid::Id128));
+    const QString attachmentDirectoryName = QString("%1/KunchPDF/Attachments/%2").arg(tempPath, QUuid::createUuid().toString(QUuid::Id128));
     QDir attachmentDirectory;
     if (!attachmentDirectory.mkpath(attachmentDirectoryName))
     {

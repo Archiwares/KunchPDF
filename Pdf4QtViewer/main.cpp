@@ -36,10 +36,10 @@ int main(int argc, char *argv[])
     QApplication::setAttribute(Qt::AA_CompressHighFrequencyEvents, true);
     QApplication application(argc, argv);
 
-    QCoreApplication::setOrganizationName("MelkaJ");
-    QCoreApplication::setApplicationName("PDF4QT Viewer");
+    QCoreApplication::setOrganizationName("KunchPDF");
+    QCoreApplication::setApplicationName("Kunch PDF Viewer");
     QCoreApplication::setApplicationVersion(pdf::PDF_LIBRARY_VERSION);
-    QApplication::setApplicationDisplayName(QApplication::translate("Application", "PDF4QT Viewer"));
+    QApplication::setApplicationDisplayName(QApplication::translate("Application", "Kunch PDF Viewer"));
 
     QCommandLineOption noDrm("no-drm", "Disable DRM settings of documents.");
     QCommandLineOption lightGui("theme-light", "Use a light theme for the GUI.");

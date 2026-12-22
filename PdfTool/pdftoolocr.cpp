@@ -168,7 +168,7 @@ void PDFToolOCR::initializeCommandLineParser(QCommandLineParser* parser)
     parser->addOption(QCommandLineOption("no-blank-detection", "Recognize also the pages detected as blank."));
 
     // Existing text
-    parser->addOption(QCommandLineOption("existing-text", "Policy of the pages with an existing text: skip (recognize only the pages without text), replace-own (replace the text layer created by PDF4QT), review-only (recognize, but never write into the PDF), regions (recognize the regions of the project).", "policy", "skip"));
+    parser->addOption(QCommandLineOption("existing-text", "Policy of the pages with an existing text: skip (recognize only the pages without text), replace-own (replace the text layer created by Kunch PDF), review-only (recognize, but never write into the PDF), regions (recognize the regions of the project).", "policy", "skip"));
     parser->addOption(QCommandLineOption("mixed-pages", "Pages with both text and images, or with an ambiguous content: skip, mask (recognize a scan with a small existing text masked, the existing text is kept), review-only (recognize them for the export only).", "policy", "skip"));
 
     // Restrictions and hints

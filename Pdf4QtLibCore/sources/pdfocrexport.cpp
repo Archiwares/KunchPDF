@@ -501,7 +501,7 @@ QByteArray PDFOCRStructuredExporterHelper::writeAlto(const std::vector<ExportPag
         writer.writeTextElement(QStringLiteral("processingStepSettings"), QStringLiteral("engine: %1").arg(engines.join(QStringLiteral(", "))));
     }
     writer.writeStartElement(QStringLiteral("processingSoftware"));
-    writer.writeTextElement(QStringLiteral("softwareName"), QStringLiteral("PDF4QT"));
+    writer.writeTextElement(QStringLiteral("softwareName"), QStringLiteral("Kunch PDF"));
     writer.writeTextElement(QStringLiteral("softwareVersion"), QString::fromLatin1(PDF_LIBRARY_VERSION));
     writer.writeEndElement(); // processingSoftware
     writer.writeEndElement(); // Processing

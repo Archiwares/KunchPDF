@@ -37,16 +37,16 @@ int main(int argc, char *argv[])
     QApplication::setAttribute(Qt::AA_CompressHighFrequencyEvents, true);
     QApplication application(argc, argv);
 
-    QCoreApplication::setOrganizationName("MelkaJ");
-    QCoreApplication::setApplicationName("PDF4QT LaunchPad");
-    QApplication::setApplicationDisplayName(QApplication::translate("Application", "PDF4QT LaunchPad"));
+    QCoreApplication::setOrganizationName("KunchPDF");
+    QCoreApplication::setApplicationName("Kunch PDF LaunchPad");
+    QApplication::setApplicationDisplayName(QApplication::translate("Application", "Kunch PDF LaunchPad"));
 
     QCommandLineParser parser;
     QCommandLineOption configPath = pdf::PDFSettings::getConfigPathOption();
     parser.setApplicationDescription(QCoreApplication::applicationName());
     parser.addOption(configPath);
     parser.addHelpOption();
-    parser.addPositionalArgument("file", "The PDF file to open in PDF4QT Viewer.");
+    parser.addPositionalArgument("file", "The PDF file to open in Kunch PDF Viewer.");
     parser.process(application);
     pdf::PDFSettings::applyCommandLineSettingsPath(parser);
 

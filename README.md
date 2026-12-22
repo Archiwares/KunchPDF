@@ -1,3 +1,5 @@
+**Kunch PDF** is a fork of PDF4QT, renamed with its own icons and installer. See [kunch/README.md](kunch/README.md).
+
 [![CI](https://github.com/JakubMelka/PDF4QT/actions/workflows/ci.yml/badge.svg)](https://github.com/JakubMelka/PDF4QT/actions/workflows/ci.yml)
 
 # PDF4QT

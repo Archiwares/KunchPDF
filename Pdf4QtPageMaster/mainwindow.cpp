@@ -3519,7 +3519,7 @@ void MainWindow::performOperation(Operation operation)
             break;
 
         case Operation::GetSource:
-            QDesktopServices::openUrl(QUrl("https://github.com/JakubMelka/PDF4QT"));
+            QDesktopServices::openUrl(QUrl("https://github.com/Archiwares/KunchPDF"));
             break;
 
         case Operation::BecomeSponsor:
