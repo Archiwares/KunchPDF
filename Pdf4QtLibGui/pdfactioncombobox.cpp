@@ -29,6 +29,7 @@
 #include <QCompleter>
 #include <QAbstractItemView>
 #include <QKeyEvent>
+#include <QPointer>
 
 namespace pdfviewer
 {
@@ -56,7 +57,11 @@ PDFActionComboBox::PDFActionComboBox(QWidget* parent) :
     completer->setWrapAround(false);
     completer->setMaxVisibleItems(20);
 
-    connect(this, &QLineEdit::editingFinished, this, &PDFActionComboBox::performExecuteAction, Qt::QueuedConnection);
+    connect(completer, QOverload<const QModelIndex&>::of(&QCompleter::activated), this, [this](const QModelIndex& index)
+    {
+        executeAction(index.data(Qt::UserRole).value<QAction*>());
+    });
+    connect(this, &QLineEdit::editingFinished, this, &QLineEdit::clear, Qt::QueuedConnection);
 }
 
 QSize PDFActionComboBox::sizeHint() const
@@ -123,7 +128,8 @@ bool PDFActionComboBox::event(QEvent* event)
 
         case Qt::Key_Enter:
         case Qt::Key_Return:
-            clearFocus();
+            executeAction(getActionFromText());
+            event->accept();
             return true;
 
         default:
@@ -140,26 +146,89 @@ void PDFActionComboBox::onActionChanged()
     updateAction(action);
 }
 
-void PDFActionComboBox::performExecuteAction()
+void PDFActionComboBox::executeAction(QAction* action)
 {
-    QString text = this->text();
-
-    QAction* action = nullptr;
-    for (QAction* currentAction : m_actions)
+    // Completer writes the text of the selected item to the line edit
+    // after this function is called, so the action must be executed later.
+    QPointer<QAction> actionPointer(action);
+    QMetaObject::invokeMethod(this, [this, actionPointer]()
     {
-        if (currentAction->text() == text)
+        clear();
+        completer()->setCompletionPrefix(QString());
+        completer()->popup()->hide();
+        clearFocus();
+
+        if (actionPointer)
         {
-            action = currentAction;
+            actionPointer->trigger();
+        }
+    }, Qt::QueuedConnection);
+}
+
+QAction* PDFActionComboBox::getActionFromText() const
+{
+    const QString text = this->text().trimmed();
+    if (text.isEmpty())
+    {
+        return nullptr;
+    }
+
+    for (QAction* action : m_actions)
+    {
+        if (action->isEnabled() && getActionText(action).compare(text, Qt::CaseInsensitive) == 0)
+        {
+            return action;
         }
     }
 
-    clear();
-    completer()->setCompletionPrefix(QString());
-
-    if (action)
+    QAction* suggestedAction = nullptr;
+    for (QAction* action : m_actions)
     {
-        action->trigger();
+        if (action->isEnabled() && getActionText(action).contains(text, Qt::CaseInsensitive))
+        {
+            if (suggestedAction)
+            {
+                return nullptr;
+            }
+
+            suggestedAction = action;
+        }
     }
+
+    return suggestedAction;
+}
+
+QString PDFActionComboBox::getActionText(const QAction* action)
+{
+    const QString text = action->text();
+
+    QString result;
+    result.reserve(text.size());
+
+    for (qsizetype i = 0; i < text.size(); ++i)
+    {
+        // Ampersand marks a mnemonic, two ampersands are a single character
+        if (text[i] == QChar('&') && ++i == text.size())
+        {
+            break;
+        }
+
+        result += text[i];
+    }
+
+    return result;
+}
+
+QIcon PDFActionComboBox::getActionIcon(const QAction* action)
+{
+    if (!action->icon().isNull())
+    {
+        return action->icon();
+    }
+
+    QPixmap pixmap(16, 16);
+    pixmap.fill(Qt::transparent);
+    return QIcon(pixmap);
 }
 
 void PDFActionComboBox::updateAction(QAction* action)
@@ -174,15 +243,15 @@ void PDFActionComboBox::updateAction(QAction* action)
     {
         if (actionIndex == -1)
         {
-            QStandardItem* item = new QStandardItem(action->icon(), action->text());
+            QStandardItem* item = new QStandardItem(getActionIcon(action), getActionText(action));
             item->setData(QVariant::fromValue(action), Qt::UserRole);
             m_model->appendRow(item);
         }
         else
         {
             QStandardItem* item = m_model->item(actionIndex);
-            item->setIcon(action->icon());
-            item->setText(action->text());
+            item->setIcon(getActionIcon(action));
+            item->setText(getActionText(action));
         }
     }
     else

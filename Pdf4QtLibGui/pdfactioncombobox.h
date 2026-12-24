@@ -52,10 +52,27 @@ public:
     void addQuickFindAction(QAction* action);
 
 private:
-    static constexpr int DEFAULT_WIDTH = 220;
+    static constexpr int DEFAULT_WIDTH = 260;
 
     void onActionChanged();
-    void performExecuteAction();
+
+    /// Clears the search text and triggers the action (action can be nullptr)
+    /// \param action Action
+    void executeAction(QAction* action);
+
+    /// Returns action, which corresponds to the entered text. If the text is not
+    /// a name of an action, and there is exactly one suggestion, then the
+    /// suggested action is returned. If no action is found, nullptr is returned.
+    QAction* getActionFromText() const;
+
+    /// Returns name of the action without the mnemonic
+    /// \param action Action
+    static QString getActionText(const QAction* action);
+
+    /// Returns icon of the action. If action has no icon, then empty icon
+    /// is returned, so names of all actions are aligned.
+    /// \param action Action
+    static QIcon getActionIcon(const QAction* action);
 
     void updateAction(QAction* action);
     int findAction(QAction* action);
