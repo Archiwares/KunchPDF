@@ -25,7 +25,6 @@
 #include "pageitempreviewrenderer.h"
 #include "pdfwidgetutils.h"
 #include "pdfmoderntheme.h"
-#include "pdfpainterutils.h"
 
 #include <QPainter>
 #include <QSortFilterProxyModel>
@@ -118,7 +117,8 @@ void PageItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     const QString pageText = option.fontMetrics.elidedText(item->pagesCaption, Qt::ElideRight, textRect.width() - horizontalSpacing * 2);
     painter->drawText(textRect, Qt::AlignCenter | Qt::TextSingleLine, pageText);
 
-    QPoint tagPoint = rect.topRight() + QPoint(-horizontalSpacing, verticalSpacing);
+    const int tagSpacing = verticalSpacing / 2;
+    QPoint tagPoint = (pageImageRect.isValid() ? pageImageRect : pageBoundingRect).topRight() + QPoint(-tagSpacing, tagSpacing);
     for (const QString& tag : item->tags)
     {
         QStringList splitted = tag.split('@', Qt::KeepEmptyParts);
@@ -128,8 +128,8 @@ void PageItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
         }
 
         QColor color = QColor::fromString(splitted.front());
-        QRect bubbleRect = pdf::PDFPainterHelper::drawBubble(painter, tagPoint, color, splitted.back(), Qt::AlignLeft | Qt::AlignBottom);
-        tagPoint.ry() += bubbleRect.height() + verticalSpacing;
+        const QRect tagRect = drawTag(painter, tagPoint, color, splitted.back());
+        tagPoint.ry() += tagRect.height() + tagSpacing;
     }
 
     if (item->groups.cend() != std::find_if(item->groups.cbegin(), item->groups.cend(), [](const PageGroupItem::GroupItem& groupItem) { return groupItem.pageAdditionalRotation != pdf::PageRotation::None; }))
@@ -176,12 +176,33 @@ void PageItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     }
 }
 
+QRect PageItemDelegate::drawTag(QPainter* painter, QPoint topRight, QColor color, const QString& text)
+{
+    const QFontMetrics fontMetrics = painter->fontMetrics();
+    const int height = fontMetrics.lineSpacing() + 2;
+    const int width = qMax(height, fontMetrics.horizontalAdvance(text) + fontMetrics.lineSpacing());
+    const QRect tagRect(topRight.x() - width, topRight.y(), width, height);
+
+    const QColor tagColor = QColor::fromHslF(qMax(color.hslHueF(), 0.0f), qMin(color.hslSaturationF(), 0.65f), 0.36f);
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(tagColor);
+    painter->drawRoundedRect(tagRect, height * 0.5, height * 0.5);
+    painter->setPen(Qt::white);
+    painter->drawText(tagRect, Qt::AlignCenter | Qt::TextSingleLine, text);
+    painter->restore();
+
+    return tagRect;
+}
+
 QSize PageItemDelegate::sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
     Q_UNUSED(index);
 
     QSize scaledSize = pdf::PDFWidgetUtils::scaleDPI(option.widget, m_pageImageSize);
-    int height = scaledSize.height() + option.fontMetrics.lineSpacing() * 2 + 2 * pdf::PDFWidgetUtils::scaleDPI_y(option.widget, getVerticalSpacing());
+    int height = scaledSize.height() + option.fontMetrics.lineSpacing() * 2 + 3 * pdf::PDFWidgetUtils::scaleDPI_y(option.widget, getVerticalSpacing());
     int width = qMax(pdf::PDFWidgetUtils::scaleDPI_x(option.widget, 40), scaledSize.width() + 2 * pdf::PDFWidgetUtils::scaleDPI_x(option.widget, getHorizontalSpacing()));
     return QSize(width, height);
 }

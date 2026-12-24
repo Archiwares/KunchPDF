@@ -1134,12 +1134,12 @@ QSize MainWindow::getMinPageImageSize() const
 
 QSize MainWindow::getDefaultPageImageSize() const
 {
-    return pdf::PDFWidgetUtils::scaleDPI(this, QSize(100, 100));
+    return pdf::PDFWidgetUtils::scaleDPI(this, QSize(160, 160));
 }
 
 QSize MainWindow::getMaxPageImageSize() const
 {
-    return pdf::PDFWidgetUtils::scaleDPI(this, QSize(250, 250));
+    return pdf::PDFWidgetUtils::scaleDPI(this, QSize(400, 400));
 }
 
 bool MainWindow::eventFilter(QObject* watched, QEvent* event)
@@ -1871,7 +1871,7 @@ void MainWindow::updateSearchResultLabel()
     }
     else
     {
-        m_searchResultLabel->setText(tr("%1 items").arg(totalCount));
+        m_searchResultLabel->setText(totalCount == 1 ? tr("1 item") : tr("%1 items").arg(totalCount));
     }
     ui->actionClearSearch->setEnabled(m_filterModel->isFiltering());
 }

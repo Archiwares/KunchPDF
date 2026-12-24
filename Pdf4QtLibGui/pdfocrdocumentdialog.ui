@@ -585,7 +585,7 @@
                    <string>Languages of the page</string>
                   </property>
                   <property name="placeholderText">
-                   <string>ces+eng</string>
+                   <string>eng+deu</string>
                   </property>
                   <property name="toolTip">
                    <string>Language codes separated by +, empty = common settings</string>
@@ -959,7 +959,7 @@
        </widget>
        <widget class="QWidget" name="imageTab">
         <attribute name="title">
-         <string>Image and regions</string>
+         <string>Image</string>
         </attribute>
         <layout class="QVBoxLayout" name="imageTabOuterLayout">
          <property name="leftMargin">
@@ -1281,7 +1281,7 @@
        </widget>
        <widget class="QWidget" name="reviewTab">
         <attribute name="title">
-         <string>Review and correct</string>
+         <string>Review</string>
         </attribute>
         <layout class="QVBoxLayout" name="reviewPanelLayout" stretch="0,1,0,0">
          <item>

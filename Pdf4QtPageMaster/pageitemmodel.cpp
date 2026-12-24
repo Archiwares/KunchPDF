@@ -1806,7 +1806,7 @@ void PageItemModel::createDocumentGroup(int index, int insertRow, const std::vec
 
     if (insertedPages.size() > 1)
     {
-        newItem.tags = QStringList() << QString("#00CC00@+%1").arg(insertedPages.size() - 1);
+        newItem.tags = QStringList() << QString("#64748B@+%1").arg(insertedPages.size() - 1);
     }
 
     newItem.groups.reserve(insertedPages.size());
@@ -2126,7 +2126,7 @@ void PageItemModel::updateItemCaptionAndTags(PageGroupItem& item) const
     item.tags.clear();
     if (pageCount > 1)
     {
-        item.tags << QString("#00CC00@+%1").arg(pageCount - 1);
+        item.tags << QString("#64748B@+%1").arg(pageCount - 1);
     }
     if (documentIndices.size() > 1)
     {

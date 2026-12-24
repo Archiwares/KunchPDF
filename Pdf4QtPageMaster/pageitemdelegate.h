@@ -52,8 +52,15 @@ public:
     void setPageImageSize(QSize pageImageSize);
 
 private:
-    static constexpr int getVerticalSpacing() { return 5; }
-    static constexpr int getHorizontalSpacing() { return 5; }
+    /// Draws a tag of the item (for example number of the grouped pages) and returns its rectangle
+    /// \param painter Painter
+    /// \param topRight Top right corner of the tag
+    /// \param color Color of the tag, its saturation and lightness are unified, so the white text is readable
+    /// \param text Text
+    static QRect drawTag(QPainter* painter, QPoint topRight, QColor color, const QString& text);
+
+    static constexpr int getVerticalSpacing() { return 8; }
+    static constexpr int getHorizontalSpacing() { return 8; }
 
     QRect getPageImageRect(const PageGroupItem* item, const QRect& itemRect, const QWidget* widget) const;
 

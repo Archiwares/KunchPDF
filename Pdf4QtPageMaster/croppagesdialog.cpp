@@ -23,6 +23,7 @@
 #include "croppagesdialog.h"
 #include "ui_croppagesdialog.h"
 
+#include "pdfmoderntheme.h"
 #include "pdfwidgetutils.h"
 
 #include <QComboBox>
@@ -127,19 +128,21 @@ void CropPagesDialog::updateState()
 
 void CropPagesDialog::updatePreview()
 {
-    QSize previewSize = ui->previewLabel->size();
+    QSize previewSize = ui->previewLabel->contentsRect().size();
     if (!previewSize.isValid() || previewSize.width() <= 1 || previewSize.height() <= 1)
     {
         previewSize = pdf::PDFWidgetUtils::scaleDPI(this, QSize(220, 150));
     }
 
-    QPixmap pixmap(previewSize);
-    pixmap.fill(ui->previewLabel->palette().window().color());
+    const qreal devicePixelRatio = ui->previewLabel->devicePixelRatioF();
+    QPixmap pixmap(previewSize * devicePixelRatio);
+    pixmap.setDevicePixelRatio(devicePixelRatio);
+    pixmap.fill(Qt::transparent);
 
     QPainter painter(&pixmap);
     painter.setRenderHint(QPainter::Antialiasing, true);
 
-    QRectF availableRect = pixmap.rect().adjusted(12.0, 12.0, -12.0, -12.0);
+    QRectF availableRect = QRectF(QPointF(0.0, 0.0), previewSize).adjusted(12.0, 12.0, -12.0, -12.0);
     if (m_pageSizeMM.isEmpty() || !availableRect.isValid())
     {
         ui->previewLabel->setPixmap(pixmap);
@@ -151,7 +154,7 @@ void CropPagesDialog::updatePreview()
     QRectF pageRect(QPointF(0.0, 0.0), scaledPageSize);
     pageRect.moveCenter(availableRect.center());
 
-    painter.setPen(QPen(QColor(120, 120, 120), 1.0));
+    painter.setPen(QPen(pdf::PDFModernTheme::getColor(pdf::PDFModernTheme::Color::Stroke), 1.0));
     painter.setBrush(Qt::white);
     painter.drawRect(pageRect);
 
@@ -171,8 +174,11 @@ void CropPagesDialog::updatePreview()
         removedArea = removedArea.subtracted(keptArea);
 
         painter.fillPath(removedArea, QColor(210, 80, 80, 70));
-        painter.fillRect(cropRect, QColor(80, 145, 220, 35));
-        painter.setPen(QPen(QColor(65, 120, 190), 2.0));
+        const QColor cropColor = pdf::PDFModernTheme::getColor(pdf::PDFModernTheme::Color::Accent);
+        QColor cropFillColor = cropColor;
+        cropFillColor.setAlpha(28);
+        painter.fillRect(cropRect, cropFillColor);
+        painter.setPen(QPen(cropColor, 2.0));
         painter.setBrush(Qt::NoBrush);
         painter.drawRect(cropRect);
     }

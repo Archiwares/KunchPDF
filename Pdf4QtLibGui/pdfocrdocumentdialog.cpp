@@ -351,7 +351,7 @@ void PDFOCRDocumentDialog::initializeUi()
     ui->viewModeComboBox->addItem(tr("Working image"), int(ViewMode::Working));
     ui->viewModeComboBox->addItem(tr("Side by side"), int(ViewMode::SideBySide));
 
-    ui->helperSelectionComboBox->addItem(tr("Pages without text (heuristic)"), HelperWithoutText);
+    ui->helperSelectionComboBox->addItem(tr("Pages without text"), HelperWithoutText);
     ui->helperSelectionComboBox->addItem(tr("Pages with own OCR layer"), HelperOwnLayer);
     ui->helperSelectionComboBox->addItem(tr("Pages with errors"), HelperErrors);
     ui->helperSelectionComboBox->addItem(tr("Pages waiting for review"), HelperWaitingForReview);
