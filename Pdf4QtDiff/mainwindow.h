@@ -42,6 +42,13 @@ namespace Ui
 class MainWindow;
 }
 
+class QPushButton;
+
+namespace pdf
+{
+class PDFEmptyStateWidget;
+}   // namespace pdf
+
 namespace pdfdiff
 {
 
@@ -89,8 +96,8 @@ public:
     virtual void showEvent(QShowEvent* event) override;
     virtual void closeEvent(QCloseEvent* event) override;
 
-    void setLeftDocument(pdf::PDFDocument&& newLeftDocument);
-    void setRightDocument(pdf::PDFDocument&& newRightDocument);
+    void setLeftDocument(pdf::PDFDocument&& newLeftDocument, const QString& fileName);
+    void setRightDocument(pdf::PDFDocument&& newRightDocument, const QString& fileName);
 
     void updateViewDocument();
 
@@ -128,7 +135,13 @@ private:
     void updateCustomPageLayout();
     void updateOverlayTransparency();
 
-    std::optional<pdf::PDFDocument> openDocument();
+    /// Updates the title of the window and the page shown instead of the empty
+    /// document (opened files, button to compare them)
+    void updateOpenedFiles();
+
+    /// Asks the user for a file and opens it
+    /// \param[out] openedFileName Path of the opened file
+    std::optional<pdf::PDFDocument> openDocument(QString* openedFileName);
 
     Ui::MainWindow* ui;
 
@@ -152,6 +165,13 @@ private:
     pdf::PDFDocument m_leftDocument;
     pdf::PDFDocument m_rightDocument;
     pdf::PDFDocument m_combinedDocument;
+    QString m_leftFileName;
+    QString m_rightFileName;
+
+    pdf::PDFEmptyStateWidget* m_emptyPage = nullptr;
+    QPushButton* m_openLeftButton = nullptr;
+    QPushButton* m_openRightButton = nullptr;
+    QPushButton* m_compareButton = nullptr;
 
     pdf::PDFDiffResult m_diffResult;
     pdf::PDFDiffResult m_filteredDiffResult; ///< Difference result with filters applied

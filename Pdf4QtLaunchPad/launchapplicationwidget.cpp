@@ -23,13 +23,31 @@
 #include "launchapplicationwidget.h"
 #include "ui_launchapplicationwidget.h"
 
-LaunchApplicationWidget::LaunchApplicationWidget(QWidget* parent)
-    : QWidget(parent)
+LaunchApplicationWidget::LaunchApplicationWidget(const QIcon& icon, const QString& title, const QString& description, QWidget* parent)
+    : QPushButton(parent)
     , ui(new Ui::LaunchApplicationWidget)
 {
     ui->setupUi(this);
 
-    setFixedSize(4 * 160, 160);
+    ui->iconLabel->setPixmap(icon.pixmap(QSize(48, 48), devicePixelRatioF()));
+    ui->titleLabel->setText(title);
+    ui->descriptionLabel->setText(description);
+
+    // Style sheet of the application uses these names
+    setObjectName("launchCard");
+    ui->titleLabel->setObjectName("launchCardTitle");
+    ui->descriptionLabel->setObjectName("launchCardText");
+
+    // Whole card is a button, labels must not consume the mouse events
+    for (QLabel* label : { ui->iconLabel, ui->titleLabel, ui->descriptionLabel })
+    {
+        label->setAttribute(Qt::WA_TransparentForMouseEvents);
+    }
+
+    setAccessibleName(title);
+    setAccessibleDescription(description);
+    setCursor(Qt::PointingHandCursor);
+    setFixedSize(sizeHint());
 }
 
 LaunchApplicationWidget::~LaunchApplicationWidget()
@@ -37,17 +55,12 @@ LaunchApplicationWidget::~LaunchApplicationWidget()
     delete ui;
 }
 
-QPushButton* LaunchApplicationWidget::getButton() const
+QSize LaunchApplicationWidget::sizeHint() const
 {
-    return ui->pushButton;
+    return QSize(340, 104);
 }
 
-QLabel* LaunchApplicationWidget::getTitleLabel() const
+QSize LaunchApplicationWidget::minimumSizeHint() const
 {
-    return ui->titleLabel;
-}
-
-QLabel* LaunchApplicationWidget::getDescriptionLabel() const
-{
-    return ui->descriptionLabel;
+    return sizeHint();
 }

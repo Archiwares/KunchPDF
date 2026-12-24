@@ -72,6 +72,10 @@ public:
 
     void update();
 
+    /// Sets, if the documents have been compared. There are no differences
+    /// to be displayed until they are.
+    void setCompared(bool isCompared) { m_isCompared = isCompared; }
+
 private slots:
     void onSelectionChanged(size_t currentIndex);
     void onCurrentItemChanged(QTreeWidgetItem* current, QTreeWidgetItem* previous);
@@ -87,6 +91,7 @@ private:
     pdf::PDFDiffResultNavigator* m_diffNavigator;
     Settings* m_settings;
     bool m_disableChangeSelectedResultIndex;
+    bool m_isCompared = false;
 };
 
 }   // namespace pdfdiff

@@ -14,7 +14,7 @@ BEGIN
         BLOCK "040904b0"
         BEGIN
             VALUE "CompanyName", "Kunch PDF"
-            VALUE "FileDescription", "Kunch PDF Diff"
+            VALUE "FileDescription", "Kunch PDF Compare"
             VALUE "FileVersion", "1.7.2.0"
             VALUE "InternalName", "Pdf4QtDiff"
             VALUE "LegalCopyright", "Based on PDF4QT, (c) 2018-2026 Jakub Melka and Contributors, MIT License"

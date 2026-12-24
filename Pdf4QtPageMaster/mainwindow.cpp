@@ -34,6 +34,7 @@
 
 #include "pdfaction.h"
 #include "pdfwidgetutils.h"
+#include "pdfemptystatewidget.h"
 #include "pdfmoderntheme.h"
 #include "pdfdocumentreader.h"
 #include "pdfdocumentwriter.h"
@@ -830,6 +831,10 @@ MainWindow::MainWindow(QWidget* parent) :
     connect(m_previewRenderer, &PageItemPreviewRenderer::previewUpdated, this, &MainWindow::onPreviewUpdated);
     connect(ui->documentItemsView, &QListView::customContextMenuRequested, this, &MainWindow::onWorkspaceCustomContextMenuRequested);
 
+    m_emptyPage = new pdf::PDFEmptyStateWidget(tr("Organize pages"), tr("Merge and split files, and move, rotate or remove pages."), ui->documentItemsView->viewport());
+    m_emptyPage->addButton(tr("Add files"), ui->actionAddDocuments, pdf::PDFEmptyStateWidget::ButtonType::Primary);
+    m_emptyPage->setHint(tr("or drop files anywhere in this window"));
+
     m_detailsView->setModel(m_filterModel);
     m_detailsView->setSelectionModel(ui->documentItemsView->selectionModel());
     m_detailsView->setSelectionBehavior(QAbstractItemView::SelectRows);
@@ -1033,10 +1038,10 @@ MainWindow::MainWindow(QWidget* parent) :
     selectMenu->addSeparator();
     selectMenu->addActions({ ui->actionSelectPageRange, ui->actionSelectVisible, ui->actionSelect_Even, ui->actionSelect_Odd, ui->actionSelect_Portrait, ui->actionSelect_Landscape });
 
-    addMenuButton(ui->menuInsert, ui->actionInsert_PDF->icon(), tr("Insert"));
-    addMenuButton(selectMenu, ui->actionSelect_All->icon(), tr("Select"));
-    addMenuButton(ui->menuSort, ui->actionSortByFileName->icon(), tr("Sort"));
-    addMenuButton(ui->menuRegroup, ui->actionRegroup_Even_Odd->icon(), tr("Regroup"));
+    addMenuButton(ui->menuInsert, ui->actionInsert_PDF->icon(), tr("Insert"))->setToolTip(tr("Insert pages, images or blank pages"));
+    addMenuButton(selectMenu, ui->actionSelect_All->icon(), tr("Select"))->setToolTip(tr("Select pages"));
+    addMenuButton(ui->menuSort, ui->actionSortByFileName->icon(), tr("Sort"))->setToolTip(tr("Sort pages"));
+    addMenuButton(ui->menuRegroup, ui->actionRegroup_Even_Odd->icon(), tr("Regroup"))->setToolTip(tr("Regroup pages into documents"));
 
     // Search is in the top right corner of the window, as in the editor
     QWidget* searchWidget = new QWidget(menuBar());
@@ -1044,6 +1049,8 @@ MainWindow::MainWindow(QWidget* parent) :
     searchLayout->setContentsMargins(0, 0, 10, 0);
     searchLayout->setSpacing(10);
     m_searchResultLabel->setObjectName("searchResultLabel");
+    m_searchResultLabel->setMinimumWidth(pdf::PDFWidgetUtils::scaleDPI_x(this, 90));
+    m_searchResultLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
     searchLayout->addWidget(m_searchResultLabel);
     searchLayout->addWidget(m_searchEdit);
     menuBar()->setCornerWidget(searchWidget);
@@ -1350,6 +1357,8 @@ void MainWindow::onWorkspaceCustomContextMenuRequested(const QPoint& point)
 
 void MainWindow::updateActions()
 {
+    m_emptyPage->setVisible(m_model->rowCount(QModelIndex()) == 0);
+
     const QString undoLabel = m_model->getUndoActionLabel();
     const QString redoLabel = m_model->getRedoActionLabel();
     ui->actionUndo->setText(undoLabel.isEmpty() ? tr("&Undo") : tr("&Undo %1").arg(undoLabel));

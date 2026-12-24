@@ -35,46 +35,23 @@ LaunchDialog::LaunchDialog(QWidget* parent)
     ui->setupUi(this);
     ui->retranslateUi(this);
 
-    LaunchApplicationWidget* appEditorWidget = new LaunchApplicationWidget(this);
-    appEditorWidget->setObjectName("appEditorWidget");
-    ui->gridLayout->addWidget(appEditorWidget, 0, 0);
+    auto addApplication = [this](int row, int column, const char* icon, const QString& title, const QString& description, void (LaunchDialog::*start)())
+    {
+        LaunchApplicationWidget* widget = new LaunchApplicationWidget(QIcon(icon), title, description, this);
+        ui->gridLayout->addWidget(widget, row, column);
+        connect(widget, &QPushButton::clicked, this, start);
+        return widget;
+    };
 
-    LaunchApplicationWidget* appViewerWidget = new LaunchApplicationWidget(this);
-    appViewerWidget->setObjectName("appViewerWidget");
-    ui->gridLayout->addWidget(appViewerWidget, 0, 1);
+    LaunchApplicationWidget* editorWidget = addApplication(0, 0, ":/app-editor.svg", tr("Edit"), tr("Read, comment, fill in forms, sign, protect and edit PDF files."), &LaunchDialog::startEditor);
+    addApplication(0, 1, ":/app-viewer.svg", tr("View"), tr("A light window for reading and printing."), &LaunchDialog::startViewer);
+    addApplication(1, 0, ":/app-pagemaster.svg", tr("Organize pages"), tr("Merge and split files, and move, rotate or remove pages."), &LaunchDialog::startPageMaster);
+    addApplication(1, 1, ":/app-diff.svg", tr("Compare"), tr("Find the differences between two versions of a file."), &LaunchDialog::startDiff);
 
-    LaunchApplicationWidget* appDiffWidget = new LaunchApplicationWidget(this);
-    appDiffWidget->setObjectName("appDiffWidget");
-    ui->gridLayout->addWidget(appDiffWidget, 1, 0);
+    editorWidget->setDefault(true);
+    editorWidget->setFocus();
 
-    LaunchApplicationWidget* appPageMasterWidget = new LaunchApplicationWidget(this);
-    appPageMasterWidget->setObjectName("appPageMasterWidget");
-    ui->gridLayout->addWidget(appPageMasterWidget, 1, 1);
-
-    appEditorWidget->getButton()->setIcon(QIcon(":/app-editor.svg"));
-    appViewerWidget->getButton()->setIcon(QIcon(":/app-viewer.svg"));
-    appDiffWidget->getButton()->setIcon(QIcon(":/app-diff.svg"));
-    appPageMasterWidget->getButton()->setIcon(QIcon(":/app-pagemaster.svg"));
-
-    appEditorWidget->getTitleLabel()->setText(tr("Editor"));
-    appViewerWidget->getTitleLabel()->setText(tr("Viewer"));
-    appDiffWidget->getTitleLabel()->setText(tr("Diff"));
-    appPageMasterWidget->getTitleLabel()->setText(tr("PageMaster"));
-
-    appEditorWidget->getDescriptionLabel()->setText(tr("Go beyond basic browsing. This tool packs a punch with a host of advanced features, including encryption, document reading, digital signature verification, annotation editing, and even support for searching text using regular expressions. Turn pages into images, and enhance your PDF interactions with multiple available plugins."));
-    appViewerWidget->getDescriptionLabel()->setText(tr("Simplify your viewing experience. This lightweight viewer offers essential viewing functions in a clean, user-friendly interface."));
-    appDiffWidget->getDescriptionLabel()->setText(tr("Spot differences effortlessly. This tool allows users to open two documents and receive a detailed list of differences. View these differences in a page-to-page window where they are clearly marked. Save these differences into an XML file for future reference."));
-    appPageMasterWidget->getDescriptionLabel()->setText(tr("Take control of your documents. Manage whole documents or individual pages with ease. Merge documents into a single file, or split them into multiple ones. You can also move, clone, or add pages with a few clicks, all within an intuitive user interface."));
-
-    appEditorWidget->getButton()->setDefault(true);
-    appEditorWidget->getButton()->setFocus();
-
-    connect(appEditorWidget->getButton(), &QPushButton::clicked, this, &LaunchDialog::startEditor);
-    connect(appViewerWidget->getButton(), &QPushButton::clicked, this, &LaunchDialog::startViewer);
-    connect(appDiffWidget->getButton(), &QPushButton::clicked, this, &LaunchDialog::startDiff);
-    connect(appPageMasterWidget->getButton(), &QPushButton::clicked, this, &LaunchDialog::startPageMaster);
-
-    setFixedSize(minimumSizeHint());
+    layout()->setSizeConstraint(QLayout::SetFixedSize);
 }
 
 LaunchDialog::~LaunchDialog()

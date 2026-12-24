@@ -23,6 +23,7 @@
 #include "pdfmodernui.h"
 #include "pdfrecentfilemanager.h"
 #include "pdfmoderntheme.h"
+#include "pdfwidgetutils.h"
 
 #include <QAction>
 #include <QApplication>
@@ -86,6 +87,25 @@ QToolButton* PDFMainToolBarBuilder::addActionGroup(const QList<QAction*>& action
 
         // The tool can be also selected from the main menu or by a shortcut
         connect(action, &QAction::triggered, button, [button, action]() { button->setDefaultAction(action); });
+
+        // Some tool of the group should be always at hand, if at least one is available
+        connect(action, &QAction::enabledChanged, button, [button, actions]()
+        {
+            const QAction* currentAction = button->defaultAction();
+            if (currentAction && currentAction->isEnabled())
+            {
+                return;
+            }
+
+            for (QAction* candidate : actions)
+            {
+                if (candidate && !candidate->isSeparator() && candidate->isEnabled())
+                {
+                    button->setDefaultAction(candidate);
+                    return;
+                }
+            }
+        }, Qt::QueuedConnection);
     }
 
     button->setPopupMode(QToolButton::MenuButtonPopup);
@@ -131,10 +151,15 @@ QToolButton* PDFMainToolBarBuilder::addLabeledMenu(QMenu* menu, const QIcon& ico
     button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     button->setMenu(menu);
 
-    auto updateActiveState = [button, menu]()
+    // Actions, which are checked from the beginning, are options (for example visibility
+    // of the dimensions), not tools, so they do not make the button active.
+    QList<QAction*> options = menu->actions();
+    options.removeIf([](const QAction* action) { return !action->isChecked(); });
+
+    auto updateActiveState = [button, menu, options]()
     {
         const QList<QAction*> actions = menu->actions();
-        const bool isActive = std::any_of(actions.cbegin(), actions.cend(), [](const QAction* action) { return action->isCheckable() && action->isChecked(); });
+        const bool isActive = std::any_of(actions.cbegin(), actions.cend(), [&options](QAction* action) { return action->isChecked() && !options.contains(action); });
 
         if (button->property("toolActive").toBool() != isActive)
         {
@@ -199,7 +224,7 @@ void PDFMainToolBarBuilder::setLabelsVisible(bool visible)
     }
 }
 
-void setMenuBarSearchBox(QMenuBar* menuBar, QLineEdit* searchBox)
+void PDFMainToolBarBuilder::setMenuBarSearchBox(QMenuBar* menuBar, QLineEdit* searchBox)
 {
     // Corner widget is aligned to the top right corner of the window,
     // margins are needed to align the search box with the menu.
@@ -291,20 +316,20 @@ PDFWelcomeWidget::PDFWelcomeWidget(const QString& description,
 {
     setObjectName("welcomePage");
 
-    QWidget* content = new QWidget(this);
-    content->setMaximumWidth(520);
+    m_content = new QWidget(this);
+    m_content->setMaximumWidth(520);
 
     QVBoxLayout* pageLayout = new QVBoxLayout(this);
     pageLayout->setContentsMargins(24, 24, 24, 24);
     pageLayout->addStretch(2);
     QHBoxLayout* rowLayout = new QHBoxLayout();
     rowLayout->addStretch(1);
-    rowLayout->addWidget(content, 100);
+    rowLayout->addWidget(m_content, 100);
     rowLayout->addStretch(1);
     pageLayout->addLayout(rowLayout);
     pageLayout->addStretch(3);
 
-    m_header = new QWidget(content);
+    m_header = new QWidget(m_content);
     QVBoxLayout* headerLayout = new QVBoxLayout(m_header);
     headerLayout->setContentsMargins(0, 0, 0, 0);
     headerLayout->setSpacing(0);
@@ -335,18 +360,18 @@ PDFWelcomeWidget::PDFWelcomeWidget(const QString& description,
     dropLabel->setObjectName("welcomeText");
     headerLayout->addWidget(dropLabel, 0, Qt::AlignHCenter);
 
-    QVBoxLayout* contentLayout = new QVBoxLayout(content);
+    QVBoxLayout* contentLayout = new QVBoxLayout(m_content);
     contentLayout->setContentsMargins(0, 0, 0, 0);
     contentLayout->setSpacing(0);
     contentLayout->addWidget(m_header);
 
-    m_recentFilesLabel = new QLabel(tr("Recent files"), content);
+    m_recentFilesLabel = new QLabel(tr("Recent files"), m_content);
     m_recentFilesLabel->setObjectName("welcomeHeading");
     contentLayout->addWidget(m_recentFilesLabel);
 
     for (int i = 0; i < MAXIMUM_FILES; ++i)
     {
-        PDFWelcomeFileButton* button = new PDFWelcomeFileButton(content);
+        PDFWelcomeFileButton* button = new PDFWelcomeFileButton(m_content);
         connect(button, &QToolButton::clicked, this, [this, button]() { Q_EMIT m_recentFileManager->fileOpenRequest(button->getFileName()); });
         contentLayout->addWidget(button);
         m_fileButtons << button;
@@ -374,6 +399,17 @@ bool PDFWelcomeWidget::eventFilter(QObject* watched, QEvent* event)
     }
 
     return BaseClass::eventFilter(watched, event);
+}
+
+void PDFWelcomeWidget::changeEvent(QEvent* event)
+{
+    BaseClass::changeEvent(event);
+
+    // The window is disabled, when a document is being loaded
+    if (event->type() == QEvent::EnabledChange && m_content)
+    {
+        m_content->setVisible(isEnabled());
+    }
 }
 
 void PDFWelcomeWidget::paintEvent(QPaintEvent* event)
@@ -414,6 +450,71 @@ void PDFWelcomeWidget::updateRecentFiles()
         m_fileButtons[i]->setVisible(i < count);
     }
     m_recentFilesLabel->setVisible(count > 0);
+}
+
+PDFThumbnailItemDelegate::PDFThumbnailItemDelegate(QObject* parent) :
+    BaseClass(parent)
+{
+
+}
+
+QSize PDFThumbnailItemDelegate::getExtraSize(const QWidget* widget)
+{
+    const int margin = pdf::PDFWidgetUtils::scaleDPI_x(widget, MARGIN);
+    const int spacing = pdf::PDFWidgetUtils::scaleDPI_y(widget, SPACING);
+    return QSize(2 * margin, margin + 2 * spacing + widget->fontMetrics().lineSpacing());
+}
+
+void PDFThumbnailItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
+{
+    using Color = pdf::PDFModernTheme::Color;
+
+    const bool isSelected = option.state.testFlag(QStyle::State_Selected);
+    const bool isHovered = option.state.testFlag(QStyle::State_MouseOver);
+    const int margin = pdf::PDFWidgetUtils::scaleDPI_x(option.widget, MARGIN);
+    const int spacing = pdf::PDFWidgetUtils::scaleDPI_y(option.widget, SPACING);
+    const int textHeight = option.fontMetrics.lineSpacing();
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing);
+
+    if (isSelected || isHovered)
+    {
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(pdf::PDFModernTheme::getColor(isSelected ? Color::Selected : Color::Hover));
+        painter->drawRoundedRect(option.rect, 6, 6);
+    }
+
+    const QRect textRect(option.rect.left(), option.rect.bottom() + 1 - spacing - textHeight, option.rect.width(), textHeight);
+    const QRect pageArea(option.rect.left() + margin, option.rect.top() + margin, option.rect.width() - 2 * margin, textRect.top() - spacing - option.rect.top() - margin);
+
+    const QPixmap pixmap = index.data(Qt::DecorationRole).value<QPixmap>();
+    if (!pixmap.isNull())
+    {
+        QSizeF size = pixmap.deviceIndependentSize();
+        if (size.width() > pageArea.width() || size.height() > pageArea.height())
+        {
+            size.scale(pageArea.size(), Qt::KeepAspectRatio);
+        }
+
+        const QPoint topLeft(pageArea.left() + qRound((pageArea.width() - size.width()) * 0.5),
+                             pageArea.bottom() + 1 - qRound(size.height()));
+        const QRect pageRect(topLeft, size.toSize());
+
+        painter->setRenderHint(QPainter::SmoothPixmapTransform);
+        painter->drawPixmap(pageRect, pixmap);
+
+        const qreal penWidth = isSelected ? 2.0 : 1.0;
+        painter->setPen(QPen(pdf::PDFModernTheme::getColor(isSelected ? Color::Accent : Color::Stroke), penWidth));
+        painter->setBrush(Qt::NoBrush);
+        painter->drawRect(QRectF(pageRect).adjusted(-penWidth * 0.5, -penWidth * 0.5, penWidth * 0.5, penWidth * 0.5));
+    }
+
+    painter->setPen(pdf::PDFModernTheme::getColor(isSelected ? Color::Text : Color::Text2));
+    painter->setFont(option.font);
+    painter->drawText(textRect, Qt::AlignCenter, index.data(Qt::DisplayRole).toString());
+
+    painter->restore();
 }
 
 }   // namespace pdfviewer

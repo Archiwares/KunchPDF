@@ -23,27 +23,25 @@
 #ifndef LAUNCHAPPLICATIONWIDGET_H
 #define LAUNCHAPPLICATIONWIDGET_H
 
-#include <QWidget>
-
-class QLabel;
-class QPushButton;
+#include <QPushButton>
 
 namespace Ui
 {
 class LaunchApplicationWidget;
 }
 
-class LaunchApplicationWidget : public QWidget
+/// Card with an application: icon, title and a short description.
+/// The whole card is a button.
+class LaunchApplicationWidget : public QPushButton
 {
     Q_OBJECT
 
 public:
-    explicit LaunchApplicationWidget(QWidget* parent);
+    explicit LaunchApplicationWidget(const QIcon& icon, const QString& title, const QString& description, QWidget* parent);
     virtual ~LaunchApplicationWidget() override;
 
-    QPushButton* getButton() const;
-    QLabel* getTitleLabel() const;
-    QLabel* getDescriptionLabel() const;
+    virtual QSize sizeHint() const override;
+    virtual QSize minimumSizeHint() const override;
 
 private:
     Ui::LaunchApplicationWidget* ui;

@@ -21,6 +21,7 @@
 // SOFTWARE.
 
 #include "pdfsidebarwidget.h"
+#include "pdfmodernui.h"
 #include "ui_pdfsidebarwidget.h"
 
 #include "pdfviewersettings.h"
@@ -41,6 +42,7 @@
 #include "pdfbookmarkui.h"
 #include "pdfwidgetannotation.h"
 
+#include <QAbstractItemView>
 #include <QMenu>
 #include <QAction>
 #include <QFileDialog>
@@ -137,9 +139,10 @@ PDFSidebarWidget::PDFSidebarWidget(pdf::PDFDrawWidgetProxy* proxy,
 
     // Thumbnails
     m_thumbnailsModel = new pdf::PDFThumbnailsItemModel(proxy, this);
-    int thumbnailsMargin = ui->thumbnailsListView->style()->pixelMetric(QStyle::PM_FocusFrameHMargin, nullptr, ui->thumbnailsListView) + 1;
-    int thumbnailsFontSize = QFontMetrics(ui->thumbnailsListView->font()).lineSpacing();
-    m_thumbnailsModel->setExtraItemSizeHint(2 * thumbnailsMargin, thumbnailsMargin + thumbnailsFontSize);
+    const QSize thumbnailsExtraSize = PDFThumbnailItemDelegate::getExtraSize(ui->thumbnailsListView);
+    m_thumbnailsModel->setExtraItemSizeHint(thumbnailsExtraSize.width(), thumbnailsExtraSize.height());
+    ui->thumbnailsListView->setItemDelegate(new PDFThumbnailItemDelegate(ui->thumbnailsListView));
+    ui->thumbnailsListView->viewport()->setAttribute(Qt::WA_Hover);
     ui->thumbnailsListView->setModel(m_thumbnailsModel);
     connect(ui->thumbnailsSizeSlider, &QSlider::valueChanged, this, &PDFSidebarWidget::onThumbnailsSizeChanged);
     connect(ui->thumbnailsListView, &QListView::clicked, this, &PDFSidebarWidget::onThumbnailClicked);
@@ -220,6 +223,13 @@ PDFSidebarWidget::PDFSidebarWidget(pdf::PDFDrawWidgetProxy* proxy,
         button->setIcon(pdf::PDFModernTheme::getThemedIcon(button->icon()));
     }
 
+    // Lists have the color of the sidebar. The color is not set by the style sheet,
+    // because then the check boxes of the items would not be drawn correctly.
+    for (QAbstractItemView* view : findChildren<QAbstractItemView*>())
+    {
+        view->viewport()->setBackgroundRole(QPalette::Window);
+    }
+
     selectPage(Invalid);
     updateButtons();
     updatePageButtonIconSize();
@@ -254,8 +264,12 @@ void PDFSidebarWidget::setDocument(const pdf::PDFModifiedDocument& document, con
     ui->attachmentsTreeView->expandAll();
     ui->attachmentsTreeView->resizeColumnToContents(0);
 
+    // Page of the sidebar is chosen by the document only when it is opened,
+    // otherwise the page used by the user is kept.
+    const bool isNewDocument = document.hasReset() && !document.hasPreserveView();
+
     Page preferred = Invalid;
-    if (m_document)
+    if (m_document && isNewDocument)
     {
         const pdf::PageMode pageMode = m_document->getCatalog()->getPageMode();
         switch (pageMode)
@@ -305,9 +319,15 @@ void PDFSidebarWidget::setDocument(const pdf::PDFModifiedDocument& document, con
         }
     }
 
-    if (!document.hasReset() && preferred == Invalid && m_currentPage != Invalid && !isEmpty(m_currentPage))
+    if (!isNewDocument)
     {
         preferred = m_currentPage;
+    }
+    else if (m_document && (preferred == Invalid || preferred == Outline || isEmpty(preferred)))
+    {
+        // An outline without items is not empty for the sidebar, if it can be edited,
+        // but thumbnails are more useful than a blank page.
+        preferred = m_outlineTreeModel->isEmpty() ? Thumbnails : Outline;
     }
 
     // Update GUI

@@ -35,6 +35,9 @@ STATUS = {
     "info": "#2A82DA",
 }
 
+# Drawings, which are placed on the pages of the documents. They are not icons.
+KEEP = {"accept-mark", "reject-mark"}
+
 # A value is a Fluent icon name (20 px, regular), or a tuple
 # (name, "filled") or (name, "filled", colour).
 ICONS = {
@@ -83,11 +86,11 @@ ICONS = {
         "page": "document",
         "pause": "pause",
         "pce-align-bottom": "align_bottom",
-        "pce-align-h-center": "align_center_horizontal",
+        "pce-align-h-center": "align_center_vertical",
         "pce-align-left": "align_left",
         "pce-align-right": "align_right",
         "pce-align-top": "align_top",
-        "pce-align-v-center": "align_center_vertical",
+        "pce-align-v-center": "align_center_horizontal",
         "pce-apply-changes": "checkmark",
         "pce-center-h": "center_horizontal",
         "pce-center-v": "center_vertical",
@@ -180,6 +183,7 @@ ICONS = {
         "crop-pages": "crop",
         "cut": "cut",
         "details-view": "apps_list_detail",
+        "find": "search",
         "get-source": "code",
         "group": "group",
         "insert-empty-page": "document_add",
@@ -294,7 +298,6 @@ ICONS = {
         "show-dimensions": "eye",
     },
     "Pdf4QtEditorPlugins/EditorPlugin": {
-        "accept-mark": "checkmark_circle",
         "activate": "edit",
         "clear": "delete",
         "create-dot": "circle_small",
@@ -309,7 +312,6 @@ ICONS = {
         "create-text": "text_t",
         "create-vertical-line": "divider_tall",
         "create-yes-mark": "checkmark",
-        "reject-mark": "dismiss_circle",
     },
     "Pdf4QtEditorPlugins/ObjectInspectorPlugin": {
         "object-inspector": "window_dev_tools",
@@ -330,7 +332,6 @@ ICONS = {
         "scan": "scan",
     },
     "Pdf4QtEditorPlugins/SignaturePlugin": {
-        "accept-mark": "checkmark_circle",
         "activate": "signature",
         "certificates": "certificate",
         "clear": "delete",
@@ -345,9 +346,8 @@ ICONS = {
         "create-text": "text_t",
         "create-vertical-line": "divider_tall",
         "create-yes-mark": "checkmark",
-        "reject-mark": "dismiss_circle",
         "sign-digitally": "shield_checkmark",
-        "sign-electronically": "signature",
+        "sign-electronically": "pen",
     },
     "Pdf4QtEditorPlugins/SoftProofingPlugin": {
         "gamut-checking": "color",
@@ -383,7 +383,7 @@ def main():
     for folder, icons in ICONS.items():
         directory = os.path.join(ROOT, folder)
         present = {f[:-4] for f in os.listdir(directory) if f.endswith(".svg") and not f.startswith("app-")}
-        for name in sorted(present - set(icons)):
+        for name in sorted(present - set(icons) - KEEP):
             problems.append(f"{folder}/{name}.svg has no Fluent icon assigned")
         for name in sorted(set(icons) - present):
             problems.append(f"{folder}/{name}.svg is assigned but is not in the program")

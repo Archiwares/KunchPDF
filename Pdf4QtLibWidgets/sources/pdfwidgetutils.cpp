@@ -34,6 +34,7 @@
 #include <QPainter>
 #include <QPixmap>
 #include <QGroupBox>
+#include <QScrollBar>
 #include <QMessageBox>
 #include <QApplication>
 #include <QStyleHints>
@@ -321,6 +322,40 @@ void PDFWidgetUtils::checkMenuAccessibility(QMenu* menu)
     {
         QMessageBox::warning(nullptr, "Accesibility Check", errors.join("<br>"));
     }
+}
+
+PDFVerticalScrollArea::PDFVerticalScrollArea(QWidget* parent) :
+    BaseClass(parent)
+{
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+}
+
+QSize PDFVerticalScrollArea::minimumSizeHint() const
+{
+    QSize size = BaseClass::minimumSizeHint();
+
+    if (const QWidget* content = widget())
+    {
+        size.setWidth(content->minimumSizeHint().width() + verticalScrollBar()->sizeHint().width() + 2 * frameWidth());
+    }
+
+    return size;
+}
+
+QSize PDFVerticalScrollArea::sizeHint() const
+{
+    return BaseClass::sizeHint().expandedTo(minimumSizeHint());
+}
+
+bool PDFVerticalScrollArea::eventFilter(QObject* watched, QEvent* event)
+{
+    if (event->type() == QEvent::LayoutRequest && watched == widget())
+    {
+        // The content can need more space than before
+        updateGeometry();
+    }
+
+    return BaseClass::eventFilter(watched, event);
 }
 
 } // namespace pdf

@@ -833,6 +833,25 @@ void PDFDrawWidgetProxy::drawPages(QPainter* painter, QRect rect, PDFRenderer::F
     PDFColorConvertor convertor = cms->getColorConvertor();
     PDFRenderer::applyFeaturesToColorConvertor(features, convertor);
 
+    // Soft shadows around the pages. They are drawn before the pages,
+    // so the shadow of a page never lies on the neighbouring page.
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(QColor(0, 0, 0, darkScheme ? 14 : 5));
+    for (const LayoutItem& item : m_layout.items)
+    {
+        const QRect placedRect = item.pageRect.translated(m_horizontalOffset - m_layout.blockRect.left(), m_verticalOffset - m_layout.blockRect.top());
+        if (placedRect.adjusted(-6, -6, 6, 8).intersects(rect) && getGroupInfo(item.groupIndex).drawPaper)
+        {
+            for (int i = 6; i > 0; --i)
+            {
+                painter->drawRoundedRect(placedRect.adjusted(-i, -i + 2, i, i + 2), i, i);
+            }
+        }
+    }
+    painter->restore();
+
     // Iterate trough pages and display them on the painter device
     for (const LayoutItem& item : m_layout.items)
     {
@@ -847,17 +866,6 @@ void PDFDrawWidgetProxy::drawPages(QPainter* painter, QRect rect, PDFRenderer::F
             // Clear the page space by paper color
             if (groupInfo.drawPaper)
             {
-                // Soft shadow around the page
-                painter->save();
-                painter->setRenderHint(QPainter::Antialiasing, true);
-                painter->setPen(Qt::NoPen);
-                painter->setBrush(QColor(0, 0, 0, darkScheme ? 14 : 5));
-                for (int i = 6; i > 0; --i)
-                {
-                    painter->drawRoundedRect(placedRect.adjusted(-i, -i + 2, i, i + 2), i, i);
-                }
-                painter->restore();
-
                 painter->fillRect(placedRect, paperColor);
             }
 
@@ -1499,7 +1507,10 @@ PDFReal PDFDrawWidgetProxy::getZoomToFitSize(ZoomHint hint, QSizeF referenceSize
 
 PDFReal PDFDrawWidgetProxy::getZoomHintForPage(ZoomHint hint, PDFInteger pageIndex) const
 {
-    pageIndex = getPreferredPageForZoom(pageIndex);
+    // Pages of the custom layout belong together (for example two compared pages
+    // side by side), so the whole layout must fit, not only a single page of it.
+    const bool isCustomLayout = m_controller->getPageLayout() == PageLayout::Custom;
+    pageIndex = isCustomLayout ? -1 : getPreferredPageForZoom(pageIndex);
 
     QSizeF referenceSize;
     if (pageIndex >= 0)

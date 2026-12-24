@@ -23,6 +23,7 @@
 #include "editorplugin.h"
 #include "pdfdrawwidget.h"
 #include "pdfutils.h"
+#include "pdfmoderntheme.h"
 #include "pdfpagecontenteditorwidget.h"
 #include "pdfpagecontenteditorstylesettings.h"
 #include "pdfdocumentbuilder.h"
@@ -970,6 +971,7 @@ void EditorPlugin::updateDockWidget()
     m_editorWidget->getToolButtonForOperation(static_cast<int>(pdf::PDFPageContentElementManipulator::Operation::LayoutHorizontally))->setIcon(QIcon(":/resources/pce-layout-h.svg"));
     m_editorWidget->getToolButtonForOperation(static_cast<int>(pdf::PDFPageContentElementManipulator::Operation::LayoutForm))->setIcon(QIcon(":/resources/pce-layout-form.svg"));
     m_editorWidget->getToolButtonForOperation(static_cast<int>(pdf::PDFPageContentElementManipulator::Operation::LayoutGrid))->setIcon(QIcon(":/resources/pce-layout-grid.svg"));
+    pdf::PDFModernTheme::updateIcons(m_editorWidget);
 
     for (QAction* action : m_actions)
     {

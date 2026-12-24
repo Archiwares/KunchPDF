@@ -26,7 +26,6 @@
 #include "pdfutils.h"
 #include "pdfwidgetutils.h"
 
-#include <QScrollArea>
 #include <QSignalBlocker>
 
 namespace pdfdiff
@@ -76,7 +75,8 @@ SettingsDockWidget::SettingsDockWidget(Settings* settings, QWidget* parent) :
     setOverlayEnabled(false);
 
     // Keep every setting reachable on small screens and at high display scaling.
-    QScrollArea* scrollArea = new QScrollArea(this);
+    // The settings are never cut at the side, they are scrolled only vertically.
+    pdf::PDFVerticalScrollArea* scrollArea = new pdf::PDFVerticalScrollArea(this);
     scrollArea->setWidgetResizable(true);
     scrollArea->setFrameShape(QFrame::NoFrame);
     scrollArea->setWidget(widget());

@@ -227,6 +227,9 @@ PDFViewerMainWindow::PDFViewerMainWindow(QWidget* parent) :
     ui->menuView->addAction(m_sidebarDockWidget->toggleViewAction());
     m_sidebarDockWidget->toggleViewAction()->setObjectName("actionSidebar");
     m_actionManager->addAdditionalAction(m_sidebarDockWidget->toggleViewAction());
+    QAction* sidebarOnRightAction = ui->menuView->addAction(tr("Sidebar on the &Right"));
+    sidebarOnRightAction->setObjectName("actionSidebarOnRight");
+    sidebarOnRightAction->setCheckable(true);
 
     // Main toolbar
     QAction* sidebarAction = m_sidebarDockWidget->toggleViewAction();
@@ -250,8 +253,19 @@ PDFViewerMainWindow::PDFViewerMainWindow(QWidget* parent) :
     connect(m_progress, &pdf::PDFProgress::progressFinished, this, &PDFViewerMainWindow::onProgressFinished);
 
     PDFActionComboBox* actionComboBox = new PDFActionComboBox(this);
-    setMenuBarSearchBox(menuBar(), actionComboBox);
+    PDFMainToolBarBuilder::setMenuBarSearchBox(menuBar(), actionComboBox);
     m_programController->finishInitialization();
+
+    // Position of the panels is restored from the settings, but
+    // the panels are empty, until a document is opened.
+    m_sidebarDockWidget->hide();
+    sidebarOnRightAction->setChecked(dockWidgetArea(m_sidebarDockWidget) == Qt::RightDockWidgetArea);
+    connect(sidebarOnRightAction, &QAction::toggled, this, [this](bool checked)
+    {
+        const int sidebarWidth = m_sidebarDockWidget->width();
+        addDockWidget(checked ? Qt::RightDockWidgetArea : Qt::LeftDockWidgetArea, m_sidebarDockWidget);
+        resizeDocks({ m_sidebarDockWidget }, { sidebarWidth }, Qt::Horizontal);
+    });
 
     if (pdf::PDFToolManager* toolManager = m_programController->getToolManager())
     {

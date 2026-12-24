@@ -24,6 +24,7 @@
 #include "ui_selectoutlinetoregroupdialog.h"
 
 #include "pdfitemmodels.h"
+#include "pdfmoderntheme.h"
 #include "pdfwidgetutils.h"
 
 #include <QMenu>
@@ -39,7 +40,7 @@ SelectOutlineToRegroupDialog::SelectOutlineToRegroupDialog(const pdf::PDFDocumen
 {
     ui->setupUi(this);
 
-    QIcon bookmarkIcon(":/pdfpagemaster/resources/bookmark.svg");
+    QIcon bookmarkIcon = pdf::PDFModernTheme::getThemedIcon(QIcon(":/pdfpagemaster/resources/bookmark.svg"));
     m_model = new pdf::PDFSelectableOutlineTreeItemModel(qMove(bookmarkIcon), this);
     ui->outlineView->setModel(m_model);
     ui->outlineView->header()->hide();

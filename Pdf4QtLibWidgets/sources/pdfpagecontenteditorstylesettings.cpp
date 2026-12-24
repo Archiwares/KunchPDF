@@ -68,6 +68,23 @@ PDFPageContentEditorStyleSettings::PDFPageContentEditorStyleSettings(QWidget* pa
     ui->brushStyleCombo->addItem(tr("F-Diagonal"), int(Qt::FDiagPattern));
     ui->brushStyleCombo->addItem(tr("Cross"), int(Qt::CrossPattern));
 
+    // Long names of the colors and of the fonts must not make the panel wide
+    for (QComboBox* comboBox : findChildren<QComboBox*>())
+    {
+        comboBox->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        comboBox->setMinimumContentsLength(10);
+    }
+
+    // Display the beginning of a long font name, but do not disturb the user when typing
+    connect(ui->fontComboBox, &QFontComboBox::currentTextChanged, this, [this]()
+    {
+        QLineEdit* lineEdit = ui->fontComboBox->lineEdit();
+        if (!lineEdit->hasFocus())
+        {
+            lineEdit->setCursorPosition(0);
+        }
+    });
+
     connect(ui->fontComboBox, &QFontComboBox::currentFontChanged, this, &PDFPageContentEditorStyleSettings::onFontChanged);
     connect(ui->selectPenColorButton, &QToolButton::clicked, this, &PDFPageContentEditorStyleSettings::onSelectPenColorButtonClicked);
     connect(ui->selectBrushColorButton, &QToolButton::clicked, this, &PDFPageContentEditorStyleSettings::onSelectBrushColorButtonClicked);

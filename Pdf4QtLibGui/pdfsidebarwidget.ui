@@ -314,6 +314,9 @@
              <height>64</height>
             </size>
            </property>
+           <property name="checkable">
+            <bool>true</bool>
+           </property>
            <property name="shortcut">
             <string>Ctrl+S</string>
            </property>

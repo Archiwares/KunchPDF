@@ -27,6 +27,7 @@
 #include "pdfglobal.h"
 
 #include <QIcon>
+#include <QScrollArea>
 #include <QWidget>
 
 namespace pdf
@@ -103,6 +104,25 @@ public:
     /// Checks menu accessibility for the specified menu.
     /// \param menu The menu to be checked for accessibility.
     static void checkMenuAccessibility(QMenu* menu);
+};
+
+/// Scroll area for a narrow panel, which is scrolled only vertically. The panel is
+/// always wide enough to display its whole content.
+class PDF4QTLIBWIDGETSSHARED_EXPORT PDFVerticalScrollArea : public QScrollArea
+{
+    Q_OBJECT
+
+private:
+    using BaseClass = QScrollArea;
+
+public:
+    explicit PDFVerticalScrollArea(QWidget* parent = nullptr);
+
+    virtual QSize minimumSizeHint() const override;
+    virtual QSize sizeHint() const override;
+
+protected:
+    virtual bool eventFilter(QObject* watched, QEvent* event) override;
 };
 
 } // namespace pdf

@@ -28,6 +28,7 @@
 #include <QIcon>
 #include <QList>
 #include <QObject>
+#include <QStyledItemDelegate>
 #include <QToolButton>
 #include <QWidget>
 
@@ -74,6 +75,9 @@ public:
     /// when some action of the menu is checked.
     QToolButton* addLabeledMenu(QMenu* menu, const QIcon& icon, const QString& label, const QString& toolTip);
 
+    /// Places the search box of the commands to the right corner of the menu bar
+    static void setMenuBarSearchBox(QMenuBar* menuBar, QLineEdit* searchBox);
+
     virtual bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
@@ -87,9 +91,6 @@ private:
     int m_widthWithLabels = 0;
     bool m_labelsVisible = true;
 };
-
-/// Places the search box of the commands to the right corner of the menu bar
-PDF4QTLIBGUILIBSHARED_EXPORT void setMenuBarSearchBox(QMenuBar* menuBar, QLineEdit* searchBox);
 
 /// Recently opened file on the welcome page. Displays the file name and the folder.
 class PDFWelcomeFileButton : public QToolButton
@@ -136,6 +137,7 @@ public:
     virtual bool eventFilter(QObject* watched, QEvent* event) override;
 
 protected:
+    virtual void changeEvent(QEvent* event) override;
     virtual void paintEvent(QPaintEvent* event) override;
     virtual void resizeEvent(QResizeEvent* event) override;
     virtual void showEvent(QShowEvent* event) override;
@@ -148,9 +150,32 @@ private:
     void updateRecentFiles();
 
     PDFRecentFileManager* m_recentFileManager = nullptr;
+    QWidget* m_content = nullptr;
     QWidget* m_header = nullptr;
     QLabel* m_recentFilesLabel = nullptr;
     QList<PDFWelcomeFileButton*> m_fileButtons;
+};
+
+/// Draws thumbnail of a page with a thin border and with the page number below it.
+/// Selected page is marked by a rounded background and a border in the accent color.
+class PDFThumbnailItemDelegate : public QStyledItemDelegate
+{
+    Q_OBJECT
+
+private:
+    using BaseClass = QStyledItemDelegate;
+
+public:
+    explicit PDFThumbnailItemDelegate(QObject* parent);
+
+    /// Returns size of the space around the page (space for the page number included)
+    static QSize getExtraSize(const QWidget* widget);
+
+    virtual void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
+
+private:
+    static constexpr int MARGIN = 8;
+    static constexpr int SPACING = 4;
 };
 
 }   // namespace pdfviewer

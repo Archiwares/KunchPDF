@@ -19,7 +19,7 @@
      <widget class="QLabel" name="infoTextLabel">
       <property name="font">
        <font>
-        <pointsize>16</pointsize>
+        <pointsize>11</pointsize>
         <weight>75</weight>
         <bold>true</bold>
        </font>

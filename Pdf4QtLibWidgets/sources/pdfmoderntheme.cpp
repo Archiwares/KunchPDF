@@ -33,10 +33,15 @@
 #include <QPalette>
 #include <QLibrary>
 #include <QListWidget>
+#include <QStyleHints>
 #include <QIconEngine>
 #include <QApplication>
 #include <QFontDatabase>
 #include <QAbstractButton>
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
+#include <QAccessibilityHints>
+#endif
 
 #include <array>
 #include <cmath>
@@ -47,15 +52,15 @@
 namespace pdf
 {
 
-namespace
-{
-
-constexpr size_t THEME_COLOR_COUNT = static_cast<size_t>(PDFModernTheme::Color::Pressed) + 1;
-
 struct PDFModernThemeData
 {
-    std::array<QColor, THEME_COLOR_COUNT> colors;
+    static constexpr size_t COLOR_COUNT = static_cast<size_t>(PDFModernTheme::Color::Pressed) + 1;
+
+    std::array<QColor, COLOR_COUNT> colors;
     bool isDark = false;
+
+    /// User has chosen a contrast theme in the system settings
+    bool isHighContrast = false;
     bool isInitialized = false;
 
     /// Icons, which were already examined. Value is true, if the
@@ -65,38 +70,74 @@ struct PDFModernThemeData
     QColor& operator[](PDFModernTheme::Color color) { return colors[static_cast<size_t>(color)]; }
 };
 
-PDFModernThemeData& getThemeData()
+/// Functions, which are used only in this file
+class PDFModernThemeHelper
+{
+public:
+    PDFModernThemeHelper() = delete;
+
+    static PDFModernThemeData& getThemeData();
+    static void initializeThemeData();
+    static QPalette createPalette();
+    static QString createStyleSheet();
+
+    /// Returns true, if the icon is a dark glyph on a transparent background
+    static bool isMonochromaticIcon(const QIcon& icon);
+
+    /// Sets color of the title bar to the color of the window. Does nothing on
+    /// the systems, which do not support it.
+    static void updateTitleBar(QWidget* widget);
+
+private:
+    static bool isHighContrast();
+    static QColor mixColors(const QColor& first, const QColor& second, qreal ratio);
+    static qreal getLuminance(const QColor& color);
+
+    /// Contrast ratio as defined by WCAG
+    static qreal getContrast(const QColor& first, const QColor& second);
+};
+
+PDFModernThemeData& PDFModernThemeHelper::getThemeData()
 {
     static PDFModernThemeData data;
     return data;
 }
 
-QColor mixColors(const QColor& first, const QColor& second, qreal ratio)
+bool PDFModernThemeHelper::isHighContrast()
+{
+#if QT_VERSION >= QT_VERSION_CHECK(6, 10, 0)
+    return QGuiApplication::styleHints()->accessibility()->contrastPreference() == Qt::ContrastPreference::HighContrast;
+#else
+    return false;
+#endif
+}
+
+QColor PDFModernThemeHelper::mixColors(const QColor& first, const QColor& second, qreal ratio)
 {
     auto mix = [ratio](int a, int b) { return qRound(a + (b - a) * ratio); };
     return QColor(mix(first.red(), second.red()), mix(first.green(), second.green()), mix(first.blue(), second.blue()));
 }
 
-qreal getLuminance(const QColor& color)
+qreal PDFModernThemeHelper::getLuminance(const QColor& color)
 {
     auto linearize = [](qreal value) { return value <= 0.03928 ? value / 12.92 : std::pow((value + 0.055) / 1.055, 2.4); };
     return 0.2126 * linearize(color.redF()) + 0.7152 * linearize(color.greenF()) + 0.0722 * linearize(color.blueF());
 }
 
-/// Contrast ratio as defined by WCAG
-qreal getContrast(const QColor& first, const QColor& second)
+qreal PDFModernThemeHelper::getContrast(const QColor& first, const QColor& second)
 {
     const qreal firstLuminance = getLuminance(first);
     const qreal secondLuminance = getLuminance(second);
     return (qMax(firstLuminance, secondLuminance) + 0.05) / (qMin(firstLuminance, secondLuminance) + 0.05);
 }
 
-void initializeThemeData()
+void PDFModernThemeHelper::initializeThemeData()
 {
     using Color = PDFModernTheme::Color;
 
     PDFModernThemeData& data = getThemeData();
     data.isDark = PDFWidgetUtils::isDarkTheme();
+    data.isHighContrast = isHighContrast();
     data.isInitialized = true;
 
     if (data.isDark)
@@ -128,6 +169,20 @@ void initializeThemeData()
         data[Color::Scroll] = QColor(0x86, 0x86, 0x86);
     }
 
+    if (data.isHighContrast)
+    {
+        // Colors of the contrast theme are chosen by the user
+        const QPalette palette = QApplication::palette();
+        data[Color::Window] = palette.color(QPalette::Window);
+        data[Color::Canvas] = palette.color(QPalette::Window);
+        data[Color::Menu] = palette.color(QPalette::Window);
+        data[Color::Base] = palette.color(QPalette::Base);
+        data[Color::Button] = palette.color(QPalette::Button);
+        data[Color::Text] = palette.color(QPalette::WindowText);
+        data[Color::Text2] = palette.color(QPalette::WindowText);
+        data.isDark = getLuminance(data[Color::Window]) < 0.18;
+    }
+
     const QColor window = data[Color::Window];
     const QColor text = data[Color::Text];
 
@@ -153,7 +208,7 @@ void initializeThemeData()
     data[Color::MenuHover] = mixColors(data[Color::Menu], text, data.isDark ? 0.09 : 0.06);
 }
 
-QPalette createPalette()
+QPalette PDFModernThemeHelper::createPalette()
 {
     using Color = PDFModernTheme::Color;
 
@@ -201,7 +256,7 @@ QPalette createPalette()
     return palette;
 }
 
-QString createStyleSheet()
+QString PDFModernThemeHelper::createStyleSheet()
 {
     using Color = PDFModernTheme::Color;
 
@@ -213,7 +268,7 @@ QString createStyleSheet()
 
     QString styleSheet = QString::fromUtf8(file.readAll());
 
-    constexpr std::array<std::pair<const char*, Color>, THEME_COLOR_COUNT> names = {
+    constexpr std::array<std::pair<const char*, Color>, PDFModernThemeData::COLOR_COUNT> names = {
         std::pair<const char*, Color>{ "@window@", Color::Window },
         { "@base@", Color::Base },
         { "@canvas@", Color::Canvas },
@@ -281,7 +336,7 @@ public:
 
         if (!pixmap.isNull())
         {
-            const bool isDark = getThemeData().isDark;
+            const bool isDark = PDFModernThemeHelper::getThemeData().isDark;
 
             QColor color;
             if (mode == QIcon::Disabled)
@@ -319,8 +374,7 @@ private:
     QIcon m_source;
 };
 
-/// Returns true, if the icon is a dark glyph on a transparent background
-bool isMonochromaticIcon(const QIcon& icon)
+bool PDFModernThemeHelper::isMonochromaticIcon(const QIcon& icon)
 {
     const QImage image = icon.pixmap(QSize(32, 32), 1.0).toImage().convertToFormat(QImage::Format_ARGB32);
 
@@ -357,12 +411,10 @@ bool isMonochromaticIcon(const QIcon& icon)
     return opaqueCount > 0 && transparentCount * 5 >= image.width() * image.height();
 }
 
-/// Sets color of the title bar to the color of the window. Does nothing on
-/// the systems, which do not support it.
-void updateTitleBar(QWidget* widget)
+void PDFModernThemeHelper::updateTitleBar(QWidget* widget)
 {
 #ifdef Q_OS_WIN
-    if (!widget->windowHandle())
+    if (!widget->windowHandle() || getThemeData().isHighContrast)
     {
         return;
     }
@@ -409,7 +461,7 @@ public:
                 const Qt::WindowType type = widget->windowType();
                 if (type == Qt::Window || type == Qt::Dialog || type == Qt::Tool)
                 {
-                    updateTitleBar(widget);
+                    PDFModernThemeHelper::updateTitleBar(widget);
                 }
             }
         }
@@ -418,24 +470,26 @@ public:
     }
 };
 
-}   // namespace
-
 void PDFModernTheme::apply()
 {
-    initializeThemeData();
+    PDFModernThemeHelper::initializeThemeData();
 
-    QApplication::setPalette(createPalette());
-
-    // Font of the Windows 11, which is designed to be readable in small sizes
-    const QString fontFamily = QStringLiteral("Segoe UI Variable Text");
-    if (QFontDatabase::hasFamily(fontFamily))
+    // Contrast themes of the system are left as they are
+    if (!PDFModernThemeHelper::getThemeData().isHighContrast)
     {
-        QFont font = QApplication::font();
-        font.setFamilies({ fontFamily, QStringLiteral("Segoe UI") });
-        QApplication::setFont(font);
-    }
+        QApplication::setPalette(PDFModernThemeHelper::createPalette());
 
-    qApp->setStyleSheet(createStyleSheet());
+        // Font of the Windows 11, which is designed to be readable in small sizes
+        const QString fontFamily = QStringLiteral("Segoe UI Variable Text");
+        if (QFontDatabase::hasFamily(fontFamily))
+        {
+            QFont font = QApplication::font();
+            font.setFamilies({ fontFamily, QStringLiteral("Segoe UI") });
+            QApplication::setFont(font);
+        }
+
+        qApp->setStyleSheet(PDFModernThemeHelper::createStyleSheet());
+    }
 
     static bool isEventFilterInstalled = false;
     if (!isEventFilterInstalled)
@@ -447,11 +501,11 @@ void PDFModernTheme::apply()
 
 QColor PDFModernTheme::getColor(Color color)
 {
-    PDFModernThemeData& data = getThemeData();
+    PDFModernThemeData& data = PDFModernThemeHelper::getThemeData();
 
     if (!data.isInitialized)
     {
-        initializeThemeData();
+        PDFModernThemeHelper::initializeThemeData();
     }
 
     return data[color];
@@ -464,13 +518,13 @@ QIcon PDFModernTheme::getThemedIcon(const QIcon& icon)
         return icon;
     }
 
-    QHash<qint64, bool>& knownIcons = getThemeData().knownIcons;
+    QHash<qint64, bool>& knownIcons = PDFModernThemeHelper::getThemeData().knownIcons;
     if (knownIcons.contains(icon.cacheKey()))
     {
         return icon;
     }
 
-    if (!isMonochromaticIcon(icon))
+    if (!PDFModernThemeHelper::isMonochromaticIcon(icon))
     {
         knownIcons[icon.cacheKey()] = false;
         return icon;

@@ -17,7 +17,10 @@ ORG = "KunchPDF"
 NS = uuid.uuid5(uuid.NAMESPACE_DNS, "kunchpdf.archiwares.github.io")
 
 EDITOR, VIEWER, PAGEMASTER, DIFF, LAUNCHPAD = (
-    "Kunch PDF", "Kunch PDF Viewer", "Kunch PDF PageMaster", "Kunch PDF Diff", "Kunch PDF LaunchPad")
+    "Kunch PDF", "Kunch PDF Viewer", "Kunch PDF Page Master", "Kunch PDF Compare", "Kunch PDF LaunchPad")
+
+# Names of the settings files. They are kept, so nobody loses the settings.
+PAGEMASTER_SETTINGS, DIFF_SETTINGS = "Kunch PDF PageMaster", "Kunch PDF Diff"
 
 ABOUT_OLD = ("&lt;span style=&quot; font-weight:600;&quot;&gt;PdfForQtViewer&lt;/span&gt;&lt;/p&gt;"
              "&lt;p&gt;Copyright 2018-2026 Jakub Melka. All rights reserved.&lt;/p&gt;")
@@ -32,8 +35,10 @@ EDITS = {
     "Pdf4QtEditor/main.cpp": [('"MelkaJ"', f'"{ORG}"'), ('"PDF4QT Editor"', f'"{EDITOR}"')],
     "Pdf4QtLibGui/main.cpp": [('"MelkaJ"', f'"{ORG}"'), ('"PDF4QT Editor"', f'"{EDITOR}"')],
     "Pdf4QtViewer/main.cpp": [('"MelkaJ"', f'"{ORG}"'), ('"PDF4QT Viewer"', f'"{VIEWER}"')],
-    "Pdf4QtPageMaster/main.cpp": [('"MelkaJ"', f'"{ORG}"'), ('"PDF4QT PageMaster"', f'"{PAGEMASTER}"')],
-    "Pdf4QtDiff/main.cpp": [('"MelkaJ"', f'"{ORG}"'), ('"PDF4QT Diff"', f'"{DIFF}"')],
+    "Pdf4QtPageMaster/main.cpp": [('"MelkaJ"', f'"{ORG}"'), ('setApplicationName("PDF4QT PageMaster")', f'setApplicationName("{PAGEMASTER_SETTINGS}")'),
+                                  ('"PDF4QT PageMaster"', f'"{PAGEMASTER}"')],
+    "Pdf4QtDiff/main.cpp": [('"MelkaJ"', f'"{ORG}"'), ('setApplicationName("PDF4QT Diff")', f'setApplicationName("{DIFF_SETTINGS}")'),
+                            ('"PDF4QT Diff"', f'"{DIFF}"')],
     "Pdf4QtLaunchPad/main.cpp": [('"MelkaJ"', f'"{ORG}"'), ('"PDF4QT LaunchPad"', f'"{LAUNCHPAD}"'),
                                  ("open in PDF4QT Viewer.", f"open in {VIEWER}.")],
     "PdfTool/main.cpp": [('"MelkaJ"', f'"{ORG}"')],

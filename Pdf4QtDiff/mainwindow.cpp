@@ -33,7 +33,7 @@
 #include "pdfdocumentmanipulator.h"
 #include "pdfdocumentbuilder.h"
 #include "pdfdocumentwriter.h"
-#include "pdfwidgetutils.h"
+#include "pdfemptystatewidget.h"
 
 #include <QToolBar>
 #include <QToolButton>
@@ -41,6 +41,8 @@
 #include <QMessageBox>
 #include <QInputDialog>
 #include <QFileDialog>
+#include <QFileInfo>
+#include <QPushButton>
 #include <QVBoxLayout>
 #include <QActionGroup>
 #include <QScreen>
@@ -91,12 +93,19 @@ MainWindow::MainWindow(QWidget* parent) :
     addDockWidget(Qt::LeftDockWidgetArea, m_differencesDockWidget);
 
     ui->documentFrame->setLayout(new QVBoxLayout);
+    ui->documentFrame->layout()->setContentsMargins(0, 0, 0, 0);
 
     m_cmsManager = new pdf::PDFCMSManager(this);
     m_pdfWidget = new pdf::PDFWidget(m_cmsManager, pdf::RendererEngine::QPainter, ui->documentFrame);
     m_pdfWidget->getDrawWidgetProxy()->setProgress(m_progress);
     ui->documentFrame->layout()->addWidget(m_pdfWidget);
     m_pdfWidget->getDrawWidgetProxy()->registerDrawInterface(&m_drawInterface);
+    m_pdfWidget->getDrawWidgetProxy()->performOperation(pdf::PDFDrawWidgetProxy::ZoomFitWidth);
+
+    m_emptyPage = new pdf::PDFEmptyStateWidget(tr("Compare two files"), tr("Find the differences between two versions of a file."), ui->documentFrame);
+    m_openLeftButton = m_emptyPage->addButton(QString(), ui->actionOpen_Left, pdf::PDFEmptyStateWidget::ButtonType::Secondary);
+    m_openRightButton = m_emptyPage->addButton(QString(), ui->actionOpen_Right, pdf::PDFEmptyStateWidget::ButtonType::Secondary);
+    m_compareButton = m_emptyPage->addButton(tr("Compare"), ui->actionCompare, pdf::PDFEmptyStateWidget::ButtonType::Primary);
 
     ui->menuView->addSeparator();
     ui->menuView->addAction(m_settingsDockWidget->toggleViewAction());
@@ -237,6 +246,7 @@ void MainWindow::onComparationFinished()
     clear(false, false);
 
     m_diffResult = m_diff.getResult();
+    m_differencesDockWidget->setCompared(bool(m_diffResult.getResult()));
 
     if (!m_dontDisplayErrorMessage)
     {
@@ -467,11 +477,12 @@ void MainWindow::performOperation(Operation operation)
             pdf::PDFTemporaryValueChange guard(&m_dontDisplayErrorMessage, true);
             m_diff.stop();
 
-            std::optional<pdf::PDFDocument> document = openDocument();
+            QString fileName;
+            std::optional<pdf::PDFDocument> document = openDocument(&fileName);
             if (document)
             {
                 clear(true, false);
-                setLeftDocument(std::move(*document));
+                setLeftDocument(std::move(*document), fileName);
                 updateViewDocument();
             }
 
@@ -483,11 +494,12 @@ void MainWindow::performOperation(Operation operation)
             pdf::PDFTemporaryValueChange guard(&m_dontDisplayErrorMessage, true);
             m_diff.stop();
 
-            std::optional<pdf::PDFDocument> document = openDocument();
+            QString fileName;
+            std::optional<pdf::PDFDocument> document = openDocument(&fileName);
             if (document)
             {
                 clear(false, true);
-                setRightDocument(std::move(*document));
+                setRightDocument(std::move(*document), fileName);
                 updateViewDocument();
             }
 
@@ -725,17 +737,26 @@ void MainWindow::clear(bool clearLeftDocument, bool clearRightDocument)
     if (clearLeftDocument)
     {
         m_leftDocument = pdf::PDFDocument();
+        m_leftFileName.clear();
         m_settingsDockWidget->getLeftPageSelectionEdit()->clear();
     }
 
     if (clearRightDocument)
     {
         m_rightDocument = pdf::PDFDocument();
+        m_rightFileName.clear();
         m_settingsDockWidget->getRightPageSelectionEdit()->clear();
+    }
+
+    if (clearLeftDocument || clearRightDocument)
+    {
+        // It was created from the documents, which are no longer opened
+        m_combinedDocument = pdf::PDFDocument();
     }
 
     m_diffResult = pdf::PDFDiffResult();
     m_filteredDiffResult = pdf::PDFDiffResult();
+    m_differencesDockWidget->setCompared(false);
     m_diffNavigator.update();
 
     updateAll(false);
@@ -795,6 +816,37 @@ void MainWindow::updateViewDocument()
     }
 
     setViewDocument(document, true);
+    updateOpenedFiles();
+}
+
+void MainWindow::updateOpenedFiles()
+{
+    const bool isLeftOpened = m_leftDocument.getCatalog()->getPageCount() > 0;
+    const bool isRightOpened = m_rightDocument.getCatalog()->getPageCount() > 0;
+
+    // Opened files are shown on the buttons
+    auto updateButton = [this](QPushButton* button, const QString& fileName, const QString& emptyText)
+    {
+        const QString name = QFileInfo(fileName).fileName();
+        button->setText(name.isEmpty() ? emptyText : button->fontMetrics().elidedText(name, Qt::ElideMiddle, pdf::PDFWidgetUtils::scaleDPI_x(this, 220)).replace('&', "&&"));
+        button->setToolTip(QDir::toNativeSeparators(fileName));
+    };
+    updateButton(m_openLeftButton, m_leftFileName, tr("Open left file"));
+    updateButton(m_openRightButton, m_rightFileName, tr("Open right file"));
+    m_compareButton->setEnabled(isLeftOpened && isRightOpened);
+
+    const pdf::PDFDocument* document = m_pdfWidget->getDrawWidgetProxy()->getDocument();
+    m_emptyPage->setVisible(!document || document->getCatalog()->getPageCount() == 0);
+
+    QStringList names;
+    for (const QString& fileName : { m_leftFileName, m_rightFileName })
+    {
+        if (!fileName.isEmpty())
+        {
+            names << QFileInfo(fileName).fileName();
+        }
+    }
+    setWindowTitle(names.isEmpty() ? QApplication::applicationDisplayName() : names.join(" | "));
 }
 
 void MainWindow::updateCustomPageLayout()
@@ -820,7 +872,7 @@ void MainWindow::updateOverlayTransparency()
     m_pdfWidget->update();
 }
 
-std::optional<pdf::PDFDocument> MainWindow::openDocument()
+std::optional<pdf::PDFDocument> MainWindow::openDocument(QString* openedFileName)
 {
     QString fileName = QFileDialog::getOpenFileName(this, tr("Select PDF document"), m_settings.directory, tr("PDF document (*.pdf)"));
     if (fileName.isEmpty())
@@ -846,6 +898,7 @@ std::optional<pdf::PDFDocument> MainWindow::openDocument()
     pdf::PDFDocumentReader::Result result = reader.getReadingResult();
     if (result == pdf::PDFDocumentReader::Result::OK)
     {
+        *openedFileName = fileName;
         return document;
     }
     else if (result == pdf::PDFDocumentReader::Result::Failed)
@@ -856,10 +909,11 @@ std::optional<pdf::PDFDocument> MainWindow::openDocument()
     return std::nullopt;
 }
 
-void MainWindow::setRightDocument(pdf::PDFDocument&& newRightDocument)
+void MainWindow::setRightDocument(pdf::PDFDocument&& newRightDocument, const QString& fileName)
 {
     m_settingsDockWidget->resetOverlay();
     m_rightDocument = newRightDocument;
+    m_rightFileName = fileName;
 
     const size_t pageCount = m_rightDocument.getCatalog()->getPageCount();
     if (pageCount > 1)
@@ -876,10 +930,11 @@ void MainWindow::setRightDocument(pdf::PDFDocument&& newRightDocument)
     }
 }
 
-void MainWindow::setLeftDocument(pdf::PDFDocument&& newLeftDocument)
+void MainWindow::setLeftDocument(pdf::PDFDocument&& newLeftDocument, const QString& fileName)
 {
     m_settingsDockWidget->resetOverlay();
     m_leftDocument = newLeftDocument;
+    m_leftFileName = fileName;
 
     const size_t pageCount = m_leftDocument.getCatalog()->getPageCount();
     if (pageCount > 1)

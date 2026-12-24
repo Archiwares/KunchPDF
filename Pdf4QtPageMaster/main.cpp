@@ -57,8 +57,13 @@ public:
 
 void installPageMasterStyle(QApplication& application)
 {
+    // Name of the style is not available, when the style sheet is set
+    const QString styleSheet = application.styleSheet();
+    application.setStyleSheet(QString());
+
     QStyle* currentStyle = application.style();
     application.setStyle(new PageMasterStyle(currentStyle ? currentStyle->objectName() : QString()));
+    application.setStyleSheet(styleSheet);
 }
 
 }   // namespace pagemastermain
@@ -73,7 +78,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationName("KunchPDF");
     QCoreApplication::setApplicationName("Kunch PDF PageMaster");
     QCoreApplication::setApplicationVersion(pdf::PDF_LIBRARY_VERSION);
-    QApplication::setApplicationDisplayName(QApplication::translate("Application", "Kunch PDF PageMaster"));
+    QApplication::setApplicationDisplayName(QApplication::translate("Application", "Kunch PDF Page Master"));
 
     QCommandLineOption noDrm("no-drm", "Disable DRM settings of documents.");
     QCommandLineOption lightGui("theme-light", "Use a light theme for the GUI.");

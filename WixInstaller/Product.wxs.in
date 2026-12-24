@@ -309,7 +309,7 @@ ${PDF4QT_WIX_OCR_COMPONENTS}<?endif?>
     <ComponentGroup Id="PDF4QT_PageMaster">
       <Component Id="cmpPdf4QtPageMaster" Directory="INSTALLFOLDER" Guid="{13BCA18F-8B69-5950-90D2-297E7C8E6499}">
         <File Id="filPdf4QtPageMaster" KeyPath="yes" Source="$(var.MyInstallDir)\Pdf4QtPageMaster.exe">
-          <Shortcut Id="PDF4QT_DPO_Shortcut" Directory="ProgramMenuDir" Name="Kunch PDF PageMaster" Description="PDF Document page organizer" WorkingDirectory="INSTALLFOLDER" Icon="PDF4QT_DPO_Icon.exe" IconIndex="0" Advertise="yes"/>
+          <Shortcut Id="PDF4QT_DPO_Shortcut" Directory="ProgramMenuDir" Name="Kunch PDF Page Master" Description="PDF Document page organizer" WorkingDirectory="INSTALLFOLDER" Icon="PDF4QT_DPO_Icon.exe" IconIndex="0" Advertise="yes"/>
         </File>
       </Component>
     </ComponentGroup>
@@ -323,7 +323,7 @@ ${PDF4QT_WIX_OCR_COMPONENTS}<?endif?>
     <ComponentGroup Id="PDF4QT_Diff">
       <Component Id="cmpPdf4QtDiff" Directory="INSTALLFOLDER" Guid="{3F32AA11-77FE-54F6-8CD4-EC6BE77DA519}">
         <File Id="filPdf4QtDiff" KeyPath="yes" Source="$(var.MyInstallDir)\Pdf4QtDiff.exe">
-          <Shortcut Id="PDF4QT_DD_Shortcut" Directory="ProgramMenuDir" Name="Kunch PDF Diff" Description="Compare two similar PDF documents" WorkingDirectory="INSTALLFOLDER" Icon="PDF4QT_DD_Icon.exe" IconIndex="0" Advertise="yes"/>
+          <Shortcut Id="PDF4QT_DD_Shortcut" Directory="ProgramMenuDir" Name="Kunch PDF Compare" Description="Compare two similar PDF documents" WorkingDirectory="INSTALLFOLDER" Icon="PDF4QT_DD_Icon.exe" IconIndex="0" Advertise="yes"/>
         </File>
       </Component>
     </ComponentGroup>

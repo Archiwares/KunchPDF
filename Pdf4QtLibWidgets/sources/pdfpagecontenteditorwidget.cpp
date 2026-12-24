@@ -43,11 +43,21 @@ PDFPageContentEditorWidget::PDFPageContentEditorWidget(QWidget* parent) :
 {
     ui->setupUi(this);
 
-    m_toolButtonIconSize = PDFWidgetUtils::scaleDPI(this, QSize(32, 32));
+    m_toolButtonIconSize = PDFWidgetUtils::scaleDPI(this, QSize(20, 20));
 
     for (QToolButton* button : findChildren<QToolButton*>())
     {
         button->setIconSize(m_toolButtonIconSize);
+    }
+
+    // Buttons of all groups are aligned to the same columns
+    for (QGridLayout* layout : { ui->toolGroupBoxLayout, ui->geometryToolsGroupBoxLayout, ui->layoutToolBoxLayout })
+    {
+        for (int column = 0; column < m_toolBoxColumnCount; ++column)
+        {
+            layout->setColumnStretch(column, 1);
+            layout->setColumnMinimumWidth(column, m_toolButtonIconSize.width() * 8 / 5);
+        }
     }
 
     m_settingsWidget = new PDFPageContentEditorStyleSettings(this);

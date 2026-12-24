@@ -34,6 +34,7 @@ QToolBar > QLineEdit:focus, QMenuBar QLineEdit:focus, QLineEdit#outlineSearchLin
 QMenu { background: @menu@; color: @text@; border: 1px solid @stroke@; padding: 5px; }
 QMenu::item { background: transparent; padding: 7px 28px 7px 10px; border-radius: 4px; margin: 1px 0px; }
 QMenu::icon { padding-left: 10px; }
+QMenu::icon:checked { background: @selected@; border-radius: 4px; }
 QMenu::item:selected { background: @menuHover@; }
 QMenu::item:disabled { color: @disabled@; }
 QMenu::separator { height: 1px; background: @stroke@; margin: 5px 8px; }
@@ -46,15 +47,22 @@ QDockWidget::title { background: @window@; padding: 9px 12px; border-bottom: 1px
 
 QWidget#PDFSidebarWidget, QScrollArea#scrollArea, QWidget#scrollAreaWidgetContents { background: @window@; border: none; }
 QScrollArea#scrollArea { border-right: 1px solid @border@; }
-QWidget#scrollAreaWidgetContents QToolButton { background: transparent; color: @text2@; border: none; border-radius: 6px; padding: 7px 0px 6px 0px; margin: 2px 4px; }
-QWidget#scrollAreaWidgetContents QToolButton:hover { background: @hover@; color: @text@; }
-QWidget#scrollAreaWidgetContents QToolButton:checked { background: @selected@; color: @text@; }
-QWidget#scrollAreaWidgetContents QToolButton:disabled { color: @disabled@; background: transparent; }
-QWidget#PDFSidebarWidget QAbstractItemView { background: @window@; border: none; outline: none; }
+QWidget#PDFSidebarWidget QWidget#scrollAreaWidgetContents QToolButton { background: transparent; color: @text2@; border: none; border-radius: 6px; padding: 7px 0px 6px 0px; margin: 2px 4px; }
+QWidget#PDFSidebarWidget QWidget#scrollAreaWidgetContents QToolButton:hover { background: @hover@; color: @text@; }
+QWidget#PDFSidebarWidget QWidget#scrollAreaWidgetContents QToolButton:checked { background: @selected@; color: @text@; }
+QWidget#PDFSidebarWidget QWidget#scrollAreaWidgetContents QToolButton:disabled { color: @disabled@; background: transparent; }
+QWidget#PDFSidebarWidget QAbstractItemView { border: none; outline: none; }
 QWidget#PDFSidebarWidget QTreeView::item { padding: 5px 2px; }
 
 QGroupBox { border: 1px solid @border@; border-radius: 6px; margin-top: 9px; padding-top: 6px; }
 QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 10px; padding: 0px 5px; color: @text2@; }
+pdf--PDFPageContentEditorWidget QGroupBox { border: none; border-radius: 0px; margin-top: 30px; padding-top: 0px; }
+pdf--PDFPageContentEditorWidget QGroupBox::title { left: 4px; top: 10px; font-weight: 600; color: @text@; }
+pdf--PDFPageContentEditorWidget QToolButton { background: transparent; color: @text@; border: none; border-radius: 5px; padding: 6px; }
+pdf--PDFPageContentEditorWidget QToolButton:hover { background: @hover@; }
+pdf--PDFPageContentEditorWidget QToolButton:pressed { background: @pressed@; }
+pdf--PDFPageContentEditorWidget QToolButton:checked { background: @selected@; }
+pdf--PDFPageContentEditorWidget QToolButton:disabled { color: @disabled@; background: transparent; }
 QGroupBox[checkable="true"] { margin-top: 12px; padding-top: 8px; }
 QGroupBox[checkable="true"]::title { padding: 3px 5px 3px 5px; }
 
@@ -70,6 +78,18 @@ QLabel#welcomeText { color: @text2@; font-size: 13px; }
 QLabel#welcomeHeading { color: @text2@; font-size: 13px; font-weight: 600; padding: 30px 0px 6px 12px; }
 QPushButton#welcomeOpenButton { background: @accent@; color: @accentText@; border: none; border-radius: 6px; padding: 9px 30px; font-size: 14px; font-weight: 600; }
 QPushButton#welcomeOpenButton:hover { background: @accentHover@; }
+QPushButton#welcomeOpenButton:disabled { background: @button@; color: @disabled@; }
+QPushButton#welcomeSecondaryButton { background: @button@; color: @text@; border: 1px solid @stroke@; border-radius: 6px; padding: 8px 20px; font-size: 13px; min-width: 150px; }
+QPushButton#welcomeSecondaryButton:hover { background: @hover@; }
+QPushButton#launchCard { background: @base@; border: 1px solid @border@; border-radius: 8px; padding: 0px; text-align: left; }
+QPushButton#launchCard:hover { background: @hover@; border-color: @stroke@; }
+QPushButton#launchCard:pressed { background: @pressed@; }
+QPushButton#launchCard:focus { border-color: @accent@; }
+QLabel#launchCardTitle { color: @text@; font-size: 15px; font-weight: 600; }
+QLabel#launchCardText { color: @text2@; font-size: 12px; }
+QToolButton#synchronizeThumbnailsButton { background: transparent; border: none; border-radius: 4px; padding: 5px 10px; }
+QToolButton#synchronizeThumbnailsButton:hover { background: @hover@; }
+QToolButton#synchronizeThumbnailsButton:checked { background: @selected@; }
 QToolButton#welcomeRecentButton { background: transparent; color: @text@; border: none; border-radius: 6px; padding: 9px 12px; font-size: 13px; }
 QToolButton#welcomeRecentButton:hover { background: @hover@; }
 

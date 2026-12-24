@@ -40,7 +40,7 @@ int main(int argc, char *argv[])
     QCoreApplication::setOrganizationName("KunchPDF");
     QCoreApplication::setApplicationName("Kunch PDF Diff");
     QCoreApplication::setApplicationVersion(pdf::PDF_LIBRARY_VERSION);
-    QApplication::setApplicationDisplayName(QApplication::translate("Application", "Kunch PDF Diff"));
+    QApplication::setApplicationDisplayName(QApplication::translate("Application", "Kunch PDF Compare"));
 
     QCommandLineOption noDrm("no-drm", "Disable DRM settings of documents.");
     QCommandLineOption lightGui("theme-light", "Use a light theme for the GUI.");
@@ -89,7 +89,7 @@ int main(int argc, char *argv[])
         if (reader.getReadingResult() == pdf::PDFDocumentReader::Result::OK)
         {
             leftDocumentIsOK = true;
-            mainWindow.setLeftDocument(std::move(documentLeft));
+            mainWindow.setLeftDocument(std::move(documentLeft), positionalArguments.front());
         }
         else if (reader.getReadingResult() == pdf::PDFDocumentReader::Result::Failed)
         {
@@ -103,7 +103,7 @@ int main(int argc, char *argv[])
             if (reader.getReadingResult() == pdf::PDFDocumentReader::Result::OK)
             {
                 rightDocumentIsOk = true;
-                mainWindow.setRightDocument(std::move(documentRight));
+                mainWindow.setRightDocument(std::move(documentRight), positionalArguments[1]);
             }
             else if (reader.getReadingResult() == pdf::PDFDocumentReader::Result::Failed)
             {

@@ -24,6 +24,7 @@
 #include "launchapplication.h"
 #include "pdfapplicationtranslator.h"
 #include "pdfsettings.h"
+#include "pdfwidgetutils.h"
 
 #include <QApplication>
 #include <QCommandLineParser>
@@ -66,6 +67,9 @@ int main(int argc, char *argv[])
 
     QIcon appIcon(":/app-icon.svg");
     QApplication::setWindowIcon(appIcon);
+
+    // Light or dark look according to the system
+    pdf::PDFWidgetUtils::setDarkTheme(false, false);
 
     LaunchDialog mainWindow(nullptr);
     mainWindow.show();

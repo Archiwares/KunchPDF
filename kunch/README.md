@@ -9,8 +9,8 @@ The PDF engine and every feature come from PDF4QT unchanged.
 | --- | --- | --- |
 | Kunch PDF (view, edit, annotate, forms, sign, encrypt, compress, OCR) | PDF4QT Editor | Pdf4QtEditor.exe |
 | Kunch PDF Viewer | PDF4QT Viewer | Pdf4QtViewer.exe |
-| Kunch PDF PageMaster (merge, split, reorder pages) | PDF4QT PageMaster | Pdf4QtPageMaster.exe |
-| Kunch PDF Diff (compare two PDFs) | PDF4QT Diff | Pdf4QtDiff.exe |
+| Kunch PDF Page Master (merge, split, reorder pages) | PDF4QT PageMaster | Pdf4QtPageMaster.exe |
+| Kunch PDF Compare (compare two PDFs) | PDF4QT Diff | Pdf4QtDiff.exe |
 
 The .exe, library and file-format names stay as upstream has them, so new PDF4QT releases merge cleanly.
 

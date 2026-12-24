@@ -204,11 +204,11 @@ void DifferencesDockWidget::update()
 
         if (hiddenDifferences > 0)
         {
-            ui->infoTextLabel->setText(tr("%1 Differences (+%2 hidden)").arg(differenceCount).arg(hiddenDifferences));
+            ui->infoTextLabel->setText(tr("%1 differences (+%2 hidden)").arg(differenceCount).arg(hiddenDifferences));
         }
         else
         {
-            ui->infoTextLabel->setText(tr("%1 Differences").arg(differenceCount));
+            ui->infoTextLabel->setText(tr("%1 differences").arg(differenceCount));
         }
 
         pdf::PDFInteger lastLeftPageIndex = -1;
@@ -267,7 +267,7 @@ void DifferencesDockWidget::update()
     }
     else
     {
-        ui->infoTextLabel->setText(tr("No Differences Found!"));
+        ui->infoTextLabel->setText(m_isCompared ? tr("No differences found") : tr("Nothing compared yet"));
     }
 
     ui->differencesTreeWidget->addTopLevelItems(topItems);

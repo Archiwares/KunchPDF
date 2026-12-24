@@ -59,6 +59,11 @@ namespace pdf
 class PDFProgress;
 }
 
+namespace pdf
+{
+class PDFEmptyStateWidget;
+}   // namespace pdf
+
 namespace pdfpagemaster
 {
 
@@ -244,6 +249,7 @@ private:
     PageItemModel* m_model;
     PageItemPreviewRenderer* m_previewRenderer;
     PageItemDelegate* m_delegate;
+    pdf::PDFEmptyStateWidget* m_emptyPage = nullptr;
     WorkspaceFilterProxyModel* m_filterModel;
     QTableView* m_detailsView;
     QMenu* m_recentMenu;

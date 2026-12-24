@@ -31,6 +31,8 @@ add_library(Pdf4QtLibWidgets SHARED
     sources/pdfwidgetutils.h
     sources/pdfmoderntheme.cpp
     sources/pdfmoderntheme.h
+    sources/pdfemptystatewidget.cpp
+    sources/pdfemptystatewidget.h
     moderntheme/moderntheme.qrc
     sources/pdfcertificatemanagerdialog.cpp
     sources/pdfcertificatemanagerdialog.h
@@ -107,7 +109,7 @@ endif()
 
 target_link_libraries(Pdf4QtLibWidgets PRIVATE blend2d::blend2d)
 
-target_include_directories(Pdf4QtLibWidgets INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/sources)
+target_include_directories(Pdf4QtLibWidgets PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sources)
 target_include_directories(Pdf4QtLibWidgets PUBLIC ${CMAKE_BINARY_DIR}/${INSTALL_INCLUDEDIR})
 
 set_target_properties(Pdf4QtLibWidgets PROPERTIES
