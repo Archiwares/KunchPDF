@@ -136,7 +136,7 @@ MainWindow::MainWindow(QWidget* parent) :
     actionGroup->addAction(ui->actionView_Overlay);
     ui->actionView_Differences->setChecked(true);
 
-    QToolBar* mainToolbar = addToolBar(tr("&Main"));
+    QToolBar* mainToolbar = addToolBar(tr("&Toolbar"));
     mainToolbar->setObjectName("main_toolbar");
     mainToolbar->addActions({ ui->actionOpen_Left, ui->actionOpen_Right });
     mainToolbar->addSeparator();
@@ -153,7 +153,8 @@ MainWindow::MainWindow(QWidget* parent) :
     mainToolbar->addActions({ ui->actionFilter_Text, ui->actionFilter_Vector_Graphics, ui->actionFilter_Images, ui->actionFilter_Shading, ui->actionFilter_Page_Movement });
     mainToolbar->setMovable(false);
     mainToolbar->setIconSize(pdf::PDFWidgetUtils::scaleDPI(this, QSize(20, 20)));
-    ui->menuToolbars->addAction(mainToolbar->toggleViewAction());
+    ui->menuView->addAction(mainToolbar->toggleViewAction());
+    ui->menuToolbars->menuAction()->setVisible(false);
 
     // Main commands have a label
     auto showLabel = [mainToolbar](QAction* action, const QString& label)
@@ -337,7 +338,7 @@ void MainWindow::loadSettings()
     if (geometry.isEmpty())
     {
         QRect availableGeometry = QApplication::primaryScreen()->availableGeometry();
-        QRect windowRect(0, 0, availableGeometry.width() / 2, availableGeometry.height() / 2);
+        QRect windowRect(0, 0, availableGeometry.width() * 3 / 4, availableGeometry.height() * 4 / 5);
         windowRect = windowRect.translated(availableGeometry.center() - windowRect.center());
         setGeometry(windowRect);
     }

@@ -54,6 +54,8 @@
 #include <QDoubleSpinBox>
 #include <QFormLayout>
 #include <QToolBar>
+#include <QMenuBar>
+#include <QHBoxLayout>
 #include <QToolButton>
 #include <QDesktopServices>
 #include <QImageReader>
@@ -986,9 +988,34 @@ MainWindow::MainWindow(QWidget* parent) :
     m_iconTheme.setPrefix(":/pdfpagemaster/resources/");
     m_iconTheme.loadTheme();
 
-    QToolBar* mainToolbar = addToolBar(tr("&Main"));
+    QToolBar* mainToolbar = addToolBar(tr("&Toolbar"));
     mainToolbar->setObjectName("main_toolbar");
+
+    // Less frequent commands are grouped into menus with a label
+    auto addMenuButton = [mainToolbar](QMenu* menu, const QIcon& icon, const QString& label)
+    {
+        QToolButton* button = new QToolButton(mainToolbar);
+        button->setIcon(pdf::PDFModernTheme::getThemedIcon(icon));
+        button->setText(label);
+        button->setToolButtonStyle(icon.isNull() ? Qt::ToolButtonTextOnly : Qt::ToolButtonTextBesideIcon);
+        button->setPopupMode(QToolButton::InstantPopup);
+        button->setMenu(menu);
+        button->setAutoRaise(true);
+        mainToolbar->addWidget(button);
+        return button;
+    };
+
+    // The two main commands are first, so they are visible also in a narrow window
+    ui->actionAddDocuments->setIconText(tr("Add files"));
     mainToolbar->addAction(ui->actionAddDocuments);
+    if (QToolButton* addButton = qobject_cast<QToolButton*>(mainToolbar->widgetForAction(ui->actionAddDocuments)))
+    {
+        addButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    }
+
+    QToolButton* makeButton = addMenuButton(ui->menuMake, QIcon(), tr("Create PDF"));
+    makeButton->setProperty("primaryButton", true);
+    makeButton->setToolTip(tr("Create new documents from the pages"));
     mainToolbar->addSeparator();
     mainToolbar->addActions({ ui->actionUndo, ui->actionRedo });
     mainToolbar->addSeparator();
@@ -1006,45 +1033,35 @@ MainWindow::MainWindow(QWidget* parent) :
     selectMenu->addSeparator();
     selectMenu->addActions({ ui->actionSelectPageRange, ui->actionSelectVisible, ui->actionSelect_Even, ui->actionSelect_Odd, ui->actionSelect_Portrait, ui->actionSelect_Landscape });
 
-    // Less frequent commands are grouped into menus with a label
-    auto addMenuButton = [mainToolbar](QMenu* menu, const QIcon& icon, const QString& label)
-    {
-        QToolButton* button = new QToolButton(mainToolbar);
-        button->setIcon(pdf::PDFModernTheme::getThemedIcon(icon));
-        button->setText(label);
-        button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-        button->setPopupMode(QToolButton::InstantPopup);
-        button->setMenu(menu);
-        button->setAutoRaise(true);
-        mainToolbar->addWidget(button);
-        return button;
-    };
-
     addMenuButton(ui->menuInsert, ui->actionInsert_PDF->icon(), tr("Insert"));
     addMenuButton(selectMenu, ui->actionSelect_All->icon(), tr("Select"));
     addMenuButton(ui->menuSort, ui->actionSortByFileName->icon(), tr("Sort"));
     addMenuButton(ui->menuRegroup, ui->actionRegroup_Even_Odd->icon(), tr("Regroup"));
 
-    QWidget* spacer = new QWidget(mainToolbar);
-    spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
-    mainToolbar->addWidget(spacer);
+    // Search is in the top right corner of the window, as in the editor
+    QWidget* searchWidget = new QWidget(menuBar());
+    QHBoxLayout* searchLayout = new QHBoxLayout(searchWidget);
+    searchLayout->setContentsMargins(0, 0, 10, 0);
+    searchLayout->setSpacing(10);
+    m_searchResultLabel->setObjectName("searchResultLabel");
+    searchLayout->addWidget(m_searchResultLabel);
+    searchLayout->addWidget(m_searchEdit);
+    menuBar()->setCornerWidget(searchWidget);
+    ui->documentItemsView->setFocus();
 
     m_searchEdit->setClearButtonEnabled(true);
     m_searchEdit->setPlaceholderText(tr("Search pages"));
-    m_searchEdit->setFixedWidth(pdf::PDFWidgetUtils::scaleDPI_x(this, 180));
-    mainToolbar->addWidget(m_searchResultLabel);
-    mainToolbar->addWidget(m_searchEdit);
-    mainToolbar->addSeparator();
-
-    QToolButton* makeButton = addMenuButton(ui->menuMake, ui->actionUnited_Document->icon(), tr("Create PDF"));
-    makeButton->setToolTip(tr("Create new documents from the pages"));
+    m_searchEdit->setFixedWidth(pdf::PDFWidgetUtils::scaleDPI_x(this, 220));
+    m_searchEdit->addAction(pdf::PDFModernTheme::getThemedIcon(QIcon(":/pdfpagemaster/resources/find.svg")), QLineEdit::LeadingPosition);
 
     // Search is cleared by the button in the search box
     addAction(ui->actionClearSearch);
 
     mainToolbar->setMovable(false);
     mainToolbar->setIconSize(pdf::PDFWidgetUtils::scaleDPI(this, QSize(20, 20)));
-    ui->menuToolbars->addAction(mainToolbar->toggleViewAction());
+    ui->menuView->addSeparator();
+    ui->menuView->addAction(mainToolbar->toggleViewAction());
+    ui->menuToolbars->menuAction()->setVisible(false);
 
     connect(&m_mapper, &QSignalMapper::mappedInt, this, &MainWindow::onMappedActionTriggered);
     connect(ui->documentItemsView->selectionModel(), &QItemSelectionModel::selectionChanged, this, &MainWindow::updateActions);
@@ -1518,7 +1535,7 @@ void MainWindow::loadSettings()
     if (geometry.isEmpty())
     {
         QRect availableGeometry = QApplication::primaryScreen()->availableGeometry();
-        QRect windowRect(0, 0, availableGeometry.width() / 2, availableGeometry.height() / 2);
+        QRect windowRect(0, 0, availableGeometry.width() * 3 / 4, availableGeometry.height() * 4 / 5);
         windowRect = windowRect.translated(availableGeometry.center() - windowRect.center());
         setGeometry(windowRect);
     }

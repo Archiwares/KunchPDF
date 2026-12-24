@@ -5,6 +5,7 @@ QMainWindow::separator:hover { background: @accent@; }
 QMenuBar { background: @window@; color: @text@; border: none; padding: 5px 6px 1px 6px; spacing: 0px; }
 QMenuBar::item { background: transparent; padding: 5px 10px; border-radius: 4px; }
 QMenuBar::item:selected { background: @hover@; }
+QMenuBar QLabel { color: @text2@; }
 QMenuBar::item:pressed { background: @pressed@; }
 
 QToolBar { background: @window@; border: none; border-bottom: 1px solid @border@; padding: 4px 8px 6px 8px; spacing: 2px; }
@@ -16,6 +17,9 @@ QToolBar QToolButton[popupMode="2"] { padding-right: 20px; }
 QToolBar QToolButton:hover { background: @hover@; }
 QToolBar QToolButton:pressed, QToolBar QToolButton:open { background: @pressed@; }
 QToolBar QToolButton:checked, QToolBar QToolButton[toolActive="true"] { background: @selected@; }
+QToolBar QToolButton[primaryButton="true"] { background: @accent@; color: @accentText@; font-weight: 600; padding-left: 12px; padding-right: 26px; margin-left: 4px; margin-right: 2px; }
+QToolBar QToolButton[primaryButton="true"]:hover, QToolBar QToolButton[primaryButton="true"]:pressed, QToolBar QToolButton[primaryButton="true"]:open { background: @accentHover@; }
+QToolBar QToolButton[primaryButton="true"]::menu-indicator { image: url(@accentChevron@); right: 8px; }
 QToolBar QToolButton:disabled { color: @disabled@; background: transparent; }
 QToolBar QToolButton::menu-button { border: none; width: 16px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
 QToolBar QToolButton::menu-button:hover { background: @pressed@; }

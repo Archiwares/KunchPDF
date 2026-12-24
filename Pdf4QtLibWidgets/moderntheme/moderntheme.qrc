@@ -3,5 +3,7 @@
         <file>kunch.qss</file>
         <file>chevron-dark.svg</file>
         <file>chevron-light.svg</file>
+        <file>chevron-accent-dark.svg</file>
+        <file>chevron-accent-light.svg</file>
     </qresource>
 </RCC>

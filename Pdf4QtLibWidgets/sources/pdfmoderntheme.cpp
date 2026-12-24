@@ -240,7 +240,9 @@ QString createStyleSheet()
         styleSheet.replace(QLatin1String(name), data[color].name());
     }
 
+    // Chevrons are named by the background, on which they are used
     styleSheet.replace(QLatin1String("@chevron@"), data.isDark ? QLatin1String(":/moderntheme/chevron-dark.svg") : QLatin1String(":/moderntheme/chevron-light.svg"));
+    styleSheet.replace(QLatin1String("@accentChevron@"), data[Color::AccentText].lightness() > 127 ? QLatin1String(":/moderntheme/chevron-accent-dark.svg") : QLatin1String(":/moderntheme/chevron-accent-light.svg"));
     return styleSheet;
 }
 
