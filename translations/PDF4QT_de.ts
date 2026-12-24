@@ -2632,7 +2632,7 @@
     </message>
     <message>
         <location filename="../Pdf4QtLibGui/pdfencryptionsettingsdialog.ui" line="36"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Select encryption algorithm. AES-256 is strongly recommended, because older encryption algorithm can be potentially broken. Select older algorithms (as AES-128 or RC4) only, if you need backward compatibility. Also, choose a strong password to ensure strong encryption.&lt;/p&gt;&lt;p&gt;Public key security using certificate is also supported. In that case, you must select a certificate with private key, and this certificate is then used to encrypt data. User, which wants to open document encrypted with certificate, must have a private key to the certificae.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Select encryption algorithm. AES-256 is strongly recommended, because older encryption algorithm can be potentially broken. Select older algorithms (as AES-128 or RC4) only, if you need backward compatibility. Also, choose a strong password to ensure strong encryption.&lt;/p&gt;&lt;p&gt;Public key security using certificate is also supported. In that case, you must select a certificate with private key, and this certificate is then used to encrypt data. User, which wants to open document encrypted with certificate, must have a private key to the certificate.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Wählen Sie den Verschlüsselungsalgorithmus aus. AES-256 wird dringend empfohlen, da ältere Verschlüsselungsalgorithmen möglicherweise beschädigt werden können. Wählen Sie ältere Algorithmen (wie AES-128 oder RC4) nur aus, wenn Sie Abwärtskompatibilität benötigen. Wählen Sie außerdem ein sicheres Passwort, um eine starke Verschlüsselung zu gewährleisten.&lt;/p&gt;&lt;p&gt;Die Sicherheit öffentlicher Schlüssel mithilfe eines Zertifikats wird ebenfalls unterstützt. In diesem Fall müssen Sie ein Zertifikat mit privatem Schlüssel auswählen und dieses Zertifikat wird dann zur Verschlüsselung der Daten verwendet. Benutzer, die ein mit einem Zertifikat verschlüsseltes Dokument öffnen möchten, müssen über einen privaten Schlüssel für das Zertifikat verfügen.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
@@ -2667,7 +2667,7 @@
     </message>
     <message>
         <location filename="../Pdf4QtLibGui/pdfencryptionsettingsdialog.ui" line="118"/>
-        <source>Encrypt all document contets except metadata</source>
+        <source>Encrypt all document contents except metadata</source>
         <translation>Alle Dokumentinhalte außer Metadaten verschlüsseln</translation>
     </message>
     <message>

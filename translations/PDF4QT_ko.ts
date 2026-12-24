@@ -2632,7 +2632,7 @@
     </message>
     <message>
         <location filename="../Pdf4QtLibGui/pdfencryptionsettingsdialog.ui" line="36"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Select encryption algorithm. AES-256 is strongly recommended, because older encryption algorithm can be potentially broken. Select older algorithms (as AES-128 or RC4) only, if you need backward compatibility. Also, choose a strong password to ensure strong encryption.&lt;/p&gt;&lt;p&gt;Public key security using certificate is also supported. In that case, you must select a certificate with private key, and this certificate is then used to encrypt data. User, which wants to open document encrypted with certificate, must have a private key to the certificae.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Select encryption algorithm. AES-256 is strongly recommended, because older encryption algorithm can be potentially broken. Select older algorithms (as AES-128 or RC4) only, if you need backward compatibility. Also, choose a strong password to ensure strong encryption.&lt;/p&gt;&lt;p&gt;Public key security using certificate is also supported. In that case, you must select a certificate with private key, and this certificate is then used to encrypt data. User, which wants to open document encrypted with certificate, must have a private key to the certificate.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;암호화 알고리즘을 선택합니다. 이전 암호화 알고리즘은 잠재적으로 손상될 수 있으므로 AES-256을 적극 권장합니다. 이전 버전과의 호환성이 필요한 경우 이전 알고리즘(AES-128 또는 RC4)만 선택하세요. 또한, 강력한 암호화를 보장하기 위해 강력한 비밀번호를 선택하세요.&lt;/p&gt;&lt;p&gt;인증서를 이용한 공개키 보안도 지원됩니다. 이 경우 개인 키가 포함된 인증서를 선택해야 하며, 이 인증서는 데이터를 암호화하는 데 사용됩니다. 인증서로 암호화된 문서를 열고자 하는 사용자는 해당 인증서에 대한 개인키가 있어야 합니다.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
@@ -2667,7 +2667,7 @@
     </message>
     <message>
         <location filename="../Pdf4QtLibGui/pdfencryptionsettingsdialog.ui" line="118"/>
-        <source>Encrypt all document contets except metadata</source>
+        <source>Encrypt all document contents except metadata</source>
         <translation>메타데이터를 제외한 모든 문서 내용을 암호화합니다</translation>
     </message>
     <message>

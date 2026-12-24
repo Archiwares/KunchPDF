@@ -2632,7 +2632,7 @@
     </message>
     <message>
         <location filename="../Pdf4QtLibGui/pdfencryptionsettingsdialog.ui" line="36"/>
-        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Select encryption algorithm. AES-256 is strongly recommended, because older encryption algorithm can be potentially broken. Select older algorithms (as AES-128 or RC4) only, if you need backward compatibility. Also, choose a strong password to ensure strong encryption.&lt;/p&gt;&lt;p&gt;Public key security using certificate is also supported. In that case, you must select a certificate with private key, and this certificate is then used to encrypt data. User, which wants to open document encrypted with certificate, must have a private key to the certificae.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
+        <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Select encryption algorithm. AES-256 is strongly recommended, because older encryption algorithm can be potentially broken. Select older algorithms (as AES-128 or RC4) only, if you need backward compatibility. Also, choose a strong password to ensure strong encryption.&lt;/p&gt;&lt;p&gt;Public key security using certificate is also supported. In that case, you must select a certificate with private key, and this certificate is then used to encrypt data. User, which wants to open document encrypted with certificate, must have a private key to the certificate.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
         <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Seleziona l&apos;algoritmo di crittografia. Si consiglia vivamente AES-256, perché gli algoritmi più vecchi possono essere potenzialmente violati. Seleziona algoritmi più vecchi (come AES-128 o RC4) solo se hai bisogno della compatibilità con le versioni precedenti. Scegli inoltre una password robusta per garantire una crittografia efficace.&lt;/p&gt;&lt;p&gt;È supportata anche la sicurezza a chiave pubblica tramite certificato. In tal caso devi selezionare un certificato con chiave privata, che verrà usato per cifrare i dati. L&apos;utente che vuole aprire un documento cifrato con certificato deve possedere la chiave privata del certificato.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
@@ -2667,7 +2667,7 @@
     </message>
     <message>
         <location filename="../Pdf4QtLibGui/pdfencryptionsettingsdialog.ui" line="118"/>
-        <source>Encrypt all document contets except metadata</source>
+        <source>Encrypt all document contents except metadata</source>
         <translation>Cifra tutti i contenuti del documento tranne i metadati</translation>
     </message>
     <message>

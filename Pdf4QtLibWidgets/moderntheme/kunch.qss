@@ -55,6 +55,8 @@ QWidget#PDFSidebarWidget QTreeView::item { padding: 5px 2px; }
 
 QGroupBox { border: 1px solid @border@; border-radius: 6px; margin-top: 9px; padding-top: 6px; }
 QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 10px; padding: 0px 5px; color: @text2@; }
+QGroupBox[checkable="true"] { margin-top: 12px; padding-top: 8px; }
+QGroupBox[checkable="true"]::title { padding: 3px 5px 3px 5px; }
 
 QScrollBar:vertical { background: transparent; width: 12px; margin: 0px; border: none; }
 QScrollBar:horizontal { background: transparent; height: 12px; margin: 0px; border: none; }
