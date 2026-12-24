@@ -54,16 +54,34 @@ public:
 private:
     static constexpr int DEFAULT_WIDTH = 260;
 
+    /// Quality of the match of the searched text, better matches have higher value
+    enum class MatchQuality
+    {
+        None,
+        Contains,
+        StartOfWord,
+        StartOfText,
+        Exact
+    };
+
     void onActionChanged();
 
     /// Clears the search text and triggers the action (action can be nullptr)
     /// \param action Action
     void executeAction(QAction* action);
 
-    /// Returns action, which corresponds to the entered text. If the text is not
-    /// a name of an action, and there is exactly one suggestion, then the
-    /// suggested action is returned. If no action is found, nullptr is returned.
+    /// Returns action, which corresponds best to the entered text. Name of the action
+    /// is preferred, then the names starting with the text, then the names with a word
+    /// starting with the text. If no action is found, nullptr is returned.
     QAction* getActionFromText() const;
+
+    /// Returns quality of the match of the searched text in the text of the action
+    /// \param actionText Text of the action
+    /// \param text Searched text
+    static MatchQuality getMatchQuality(const QString& actionText, const QString& text);
+
+    /// Selects the action, which is executed by the enter key, in the popup
+    void selectSuggestedAction();
 
     /// Returns name of the action without the mnemonic
     /// \param action Action

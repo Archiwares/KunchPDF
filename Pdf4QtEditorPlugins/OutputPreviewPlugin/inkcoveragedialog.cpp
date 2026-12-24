@@ -346,7 +346,7 @@ QVariant InkCoverageStatisticsModel::headerData(int section, Qt::Orientation ori
     if (section < LastStandardColumn)
     {
         Q_ASSERT(section == StandardColumnPageIndex);
-        return tr("Page Index");
+        return tr("Page");
     }
 
     const EChannelColumn channelColumn = getChannelColumn(section);

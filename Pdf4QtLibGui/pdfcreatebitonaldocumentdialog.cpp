@@ -24,6 +24,7 @@
 #include "ui_pdfcreatebitonaldocumentdialog.h"
 
 #include "pdfwidgetutils.h"
+#include "pdfmoderntheme.h"
 #include "pdfdrawspacecontroller.h"
 #include "pdfexception.h"
 #include "pdfexecutionpolicy.h"
@@ -110,17 +111,20 @@ void PDFCreateBitonalDocumentPreviewWidget::paintEvent(QPaintEvent* event)
     Q_UNUSED(event);
 
     QPainter painter(this);
-    painter.fillRect(rect(), Qt::white);
+    painter.fillRect(rect(), pdf::PDFModernTheme::getColor(pdf::PDFModernTheme::Color::Canvas));
 
     // Caption rect
     QRect captionRect = rect();
     captionRect.setHeight(painter.fontMetrics().lineSpacing() * 2);
 
-    painter.fillRect(captionRect, QColor::fromRgb(0, 0, 128, 255));
+    painter.fillRect(captionRect, pdf::PDFModernTheme::getColor(pdf::PDFModernTheme::Color::Window));
 
     if (!m_caption.isEmpty())
     {
-        painter.setPen(Qt::white);
+        QFont captionFont = painter.font();
+        captionFont.setWeight(QFont::DemiBold);
+        painter.setFont(captionFont);
+        painter.setPen(pdf::PDFModernTheme::getColor(pdf::PDFModernTheme::Color::Text));
         painter.drawText(captionRect, m_caption, QTextOption(Qt::AlignCenter));
     }
 
@@ -144,7 +148,8 @@ void PDFCreateBitonalDocumentPreviewWidget::paintEvent(QPaintEvent* event)
     {
         // Image is being created in the background, so the user is informed
         // that something is happening instead of seeing an empty area.
-        painter.setPen(Qt::darkGray);
+        painter.setFont(font());
+        painter.setPen(pdf::PDFModernTheme::getColor(pdf::PDFModernTheme::Color::Text2));
         painter.drawText(imageRect, tr("Generating..."), QTextOption(Qt::AlignCenter));
     }
 }
@@ -193,8 +198,8 @@ PDFCreateBitonalDocumentDialog::PDFCreateBitonalDocumentDialog(const pdf::PDFDoc
 {
     ui->setupUi(this);
 
-    m_leftPreviewWidget->setCaption(tr("ORIGINAL"));
-    m_rightPreviewWidget->setCaption(tr("BITONAL"));
+    m_leftPreviewWidget->setCaption(tr("Original"));
+    m_rightPreviewWidget->setCaption(tr("Bitonal"));
 
     ui->mainGridLayout->addWidget(m_leftPreviewWidget, 1, 1);
     ui->mainGridLayout->addWidget(m_rightPreviewWidget, 1, 2);
@@ -1390,7 +1395,7 @@ void PDFCreateBitonalDocumentDialog::updatePreview()
 
     if (!index.isValid() || index.row() < 0 || index.row() >= int(m_itemsToBeConverted.size()))
     {
-        m_rightPreviewWidget->setCaption(tr("BITONAL"));
+        m_rightPreviewWidget->setCaption(tr("Bitonal"));
         m_leftPreviewWidget->setGenerating(false);
         m_rightPreviewWidget->setGenerating(false);
         return;
@@ -1444,10 +1449,10 @@ void PDFCreateBitonalDocumentDialog::startPreviewGeneration()
         switch (mode)
         {
             case ConversionItemInfo::Mode::Algorithm:
-                return tr("BITONAL");
+                return tr("Bitonal");
 
             case ConversionItemInfo::Mode::AlgorithmInverted:
-                return tr("BITONAL INVERTED");
+                return tr("Bitonal Inverted");
 
             case ConversionItemInfo::Mode::Original:
                 return tr("UNCHANGED");
@@ -1545,7 +1550,7 @@ void ImagePreviewDelegate::paintMark(QPainter* painter, QRect rect, Mode mode, b
     {
         // The active mode is ringed, so the state of the item is readable at a glance.
         // A filled highlight is not used - it would fight with the colors of the mark.
-        painter->setPen(QPen(QColor(0, 0, 128), 2.0));
+        painter->setPen(QPen(pdf::PDFModernTheme::getColor(pdf::PDFModernTheme::Color::Accent), 2.0));
         painter->setBrush(Qt::NoBrush);
         painter->drawRoundedRect(QRectF(rect).adjusted(1.0, 1.0, -1.0, -1.0), 3.0, 3.0);
     }

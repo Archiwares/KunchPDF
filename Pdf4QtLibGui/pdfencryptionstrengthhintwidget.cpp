@@ -39,11 +39,11 @@ PDFEncryptionStrengthHintWidget::PDFEncryptionStrengthHintWidget(QWidget* parent
     m_currentValue(50)
 {
     m_levels = {
-        Level{ Qt::red, tr("Very weak") },
-        Level{ QColor::fromRgbF(1.0, 0.5, 0.0, 1.0), tr("Weak") },
-        Level{ Qt::yellow, tr("Moderate") },
-        Level{ QColor::fromRgbF(0.0, 1.0, 0.5, 1.0), tr("Strong") },
-        Level{ Qt::green, tr("Very strong") }
+        Level{ QColor(0xE5, 0x48, 0x4D), tr("Very weak") },
+        Level{ QColor(0xF7, 0x6B, 0x15), tr("Weak") },
+        Level{ QColor(0xF5, 0xA5, 0x24), tr("Moderate") },
+        Level{ QColor(0x4C, 0xB7, 0x82), tr("Strong") },
+        Level{ QColor(0x30, 0xA4, 0x6C), tr("Very strong") }
     };
 }
 
@@ -77,8 +77,6 @@ void PDFEncryptionStrengthHintWidget::paintEvent(QPaintEvent* event)
     const bool isEnabled = this->isEnabled();
 
     QRect rect = this->rect();
-    painter.fillRect(rect, Qt::lightGray);
-
     painter.translate(markSpacing, 0);
 
     int currentLevel = qFloor(pdf::interpolate(m_currentValue, m_minValue, m_maxValue, 0, m_levels.size()));
@@ -94,21 +92,26 @@ void PDFEncryptionStrengthHintWidget::paintEvent(QPaintEvent* event)
     Q_ASSERT(currentLevel >= -1);
     Q_ASSERT(currentLevel == -1 || currentLevel < m_levels.size());
 
-    QColor fillColor = Qt::darkGray;
+    QColor invalidColor = palette().color(QPalette::WindowText);
+    invalidColor.setAlphaF(0.2f);
+
+    QColor fillColor = invalidColor;
     if (currentLevel >= 0)
     {
         fillColor = m_levels[currentLevel].color;
     }
 
-    QColor invalidColor = Qt::darkGray;
-
     QRect markRect(QPoint(0, (rect.height() - markSize.height()) / 2), markSize);
 
+    const qreal markRadius = markRect.height() * 0.5;
+
     painter.save();
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setPen(Qt::NoPen);
     for (size_t i = 0; i < m_levels.size(); ++i)
     {
-        QColor color = (i <= currentLevel) ? fillColor : invalidColor;
-        painter.fillRect(markRect, color);
+        painter.setBrush((i <= currentLevel) ? fillColor : invalidColor);
+        painter.drawRoundedRect(markRect, markRadius, markRadius);
         painter.translate(xAdvance, 0);
         rect.setLeft(rect.left() + xAdvance);
     }
@@ -116,6 +119,7 @@ void PDFEncryptionStrengthHintWidget::paintEvent(QPaintEvent* event)
 
     if (isEnabled)
     {
+        painter.setPen(palette().color(QPalette::WindowText));
         painter.drawText(rect, Qt::TextSingleLine | Qt::TextDontClip | Qt::AlignLeft | Qt::AlignVCenter, m_levels[currentLevel].text);
     }
 }
@@ -127,7 +131,7 @@ void PDFEncryptionStrengthHintWidget::correctValue()
 
 QSize PDFEncryptionStrengthHintWidget::getMarkSize() const
 {
-    return pdf::PDFWidgetUtils::scaleDPI(this, QSize(15, 5));
+    return pdf::PDFWidgetUtils::scaleDPI(this, QSize(20, 4));
 }
 
 int PDFEncryptionStrengthHintWidget::getMarkSpacing() const

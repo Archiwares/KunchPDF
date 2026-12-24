@@ -321,7 +321,7 @@ private:
     QDoubleSpinBox* m_cropMarginSpinBox = nullptr;
     QCheckBox* m_cropOddEvenCheckBox = nullptr;
     QLabel* m_cropSizeLabel = nullptr;
-    QToolButton* m_applyToCheckedButton = nullptr;
+    QPushButton* m_applyToCheckedButton = nullptr;
     QPushButton* m_resetPageButton = nullptr;
     QCheckBox* m_gridCheckBox = nullptr;
     QDoubleSpinBox* m_gridSpacingSpinBox = nullptr;

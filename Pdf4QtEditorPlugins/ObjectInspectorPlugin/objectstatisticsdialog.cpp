@@ -62,19 +62,19 @@ void ObjectStatisticsDialog::updateStatisticsWidget()
 
     QLocale locale;
 
-    std::array colors = {
-        Qt::green,
-        Qt::red,
-        Qt::blue,
-        Qt::cyan,
-        Qt::magenta,
-        Qt::yellow,
-        Qt::darkGreen,
-        Qt::darkRed,
-        Qt::darkBlue,
-        Qt::darkCyan,
-        Qt::darkMagenta,
-        Qt::darkYellow
+    const std::array colors = {
+        QColor(0x3B, 0x82, 0xF6),
+        QColor(0xF9, 0x73, 0x16),
+        QColor(0x14, 0xB8, 0xA6),
+        QColor(0x8B, 0x5C, 0xF6),
+        QColor(0xF5, 0x9E, 0x0B),
+        QColor(0xEC, 0x48, 0x99),
+        QColor(0x22, 0xA3, 0x4A),
+        QColor(0x0E, 0xA5, 0xE9),
+        QColor(0xE5, 0x48, 0x4D),
+        QColor(0x84, 0xCC, 0x16),
+        QColor(0x4F, 0x46, 0xE5),
+        QColor(0x64, 0x74, 0x8B)
     };
 
     const StatisticsType statisticsType = static_cast<StatisticsType>(ui->comboBox->currentData().toInt());

@@ -624,6 +624,7 @@ void PDFScanPreparationDialog::createUi()
     viewToolLayout->addWidget(m_gridSpacingSpinBox);
     viewToolLayout->addStretch(1);
     viewToolLayout->addWidget(keysLabel);
+    viewToolLayout->addSpacing(8);
     centerLayout->addLayout(viewToolLayout);
 
     m_centerStack = new QStackedWidget(centerWidget);
@@ -760,10 +761,9 @@ void PDFScanPreparationDialog::createUi()
     toolsLayout->addWidget(cropGroupBox);
 
     QHBoxLayout* batchLayout = new QHBoxLayout();
-    m_applyToCheckedButton = new QToolButton(toolsWidget);
+    m_applyToCheckedButton = new QPushButton(toolsWidget);
     m_applyToCheckedButton->setObjectName(QStringLiteral("applyToCheckedButton"));
     m_applyToCheckedButton->setText(tr("Apply to Checked Pages"));
-    m_applyToCheckedButton->setPopupMode(QToolButton::InstantPopup);
     m_applyToCheckedButton->setToolTip(tr("Copy the settings of the current page to the checked pages"));
     QMenu* applyMenu = new QMenu(m_applyToCheckedButton);
     connect(applyMenu->addAction(tr("Straightening")), &QAction::triggered, this, [this]() { applyToChecked(true, false, false); });
@@ -1708,7 +1708,7 @@ void PDFScanPreparationDialog::updateControls()
     }
     else
     {
-        m_deskewDetectedLabel->setText(tr("Not detected yet (button Detect on Checked Pages)."));
+        m_deskewDetectedLabel->setText(tr("Not detected yet."));
         m_deskewDetectedLabel->setStyleSheet(QString());
         m_deskewResetButton->setEnabled(false);
         m_splitDetectedLabel->clear();

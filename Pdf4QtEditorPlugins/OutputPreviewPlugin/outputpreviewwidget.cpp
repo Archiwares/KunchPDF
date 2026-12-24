@@ -23,6 +23,7 @@
 #include "outputpreviewwidget.h"
 
 #include "pdfwidgetutils.h"
+#include "pdfmoderntheme.h"
 
 #include <QPainter>
 #include <QMouseEvent>
@@ -101,7 +102,9 @@ void OutputPreviewWidget::paintEvent(QPaintEvent* event)
     Q_UNUSED(event);
 
     QRect rect = this->rect();
-    painter.fillRect(rect, Qt::gray);
+    painter.fillRect(rect, pdf::PDFModernTheme::getColor(pdf::PDFModernTheme::Color::Canvas));
+
+    const QColor textColor = pdf::PDFModernTheme::getColor(pdf::PDFModernTheme::Color::Text);
 
     QRect contentRect = getContentRect();
     QRect pageImageRect = getPageImageRect(contentRect);
@@ -195,9 +198,8 @@ void OutputPreviewWidget::paintEvent(QPaintEvent* event)
         QRect infoBoxRect = contentRect;
         infoBoxRect.setLeft(infoBoxRect.right() - infoBoxWidth);
 
-        painter.setPen(Qt::black);
-        painter.setBrush(QBrush(Qt::white));
-        painter.drawRect(infoBoxRect);
+        painter.fillRect(infoBoxRect, pdf::PDFModernTheme::getColor(pdf::PDFModernTheme::Color::Base));
+        painter.setPen(textColor);
         painter.setClipRect(infoBoxRect, Qt::IntersectClip);
         painter.setBrush(Qt::NoBrush);
 
@@ -234,7 +236,8 @@ void OutputPreviewWidget::paintEvent(QPaintEvent* event)
                     {
                         QRect ellipseRect = cellRect;
                         ellipseRect.setWidth(ellipseRect.height());
-                        cellRect.setLeft(ellipseRect.right() + 1);
+                        ellipseRect = ellipseRect.marginsRemoved(QMargins(2, 2, 2, 2));
+                        cellRect.setLeft(ellipseRect.right() + itemHorizontalMargin);
 
                         painter.save();
                         painter.setPen(Qt::NoPen);
@@ -276,6 +279,7 @@ void OutputPreviewWidget::paintEvent(QPaintEvent* event)
             if (info.colorScale.isValid())
             {
                 painter.save();
+                painter.setPen(textColor);
 
                 int rowHeight = rowRect.height();
                 QRect colorScaleRect = rowRect;
@@ -332,7 +336,7 @@ void OutputPreviewWidget::paintEvent(QPaintEvent* event)
                         QPointF point1 = point2;
                         point1.rx() -= rowHeight / 4;
 
-                        painter.setPen(Qt::black);
+                        painter.setPen(textColor);
                         painter.drawLine(point1, point2);
                         painter.drawText(textRect, Qt::AlignVCenter | Qt::AlignLeft | Qt::TextSingleLine, QString("%1 %").arg(locale.toString(value, 'f', 2)));
 
@@ -364,7 +368,7 @@ void OutputPreviewWidget::paintEvent(QPaintEvent* event)
                         const int textStart = textRight - textWidth;
 
                         QRect currentTextRect(textStart, yCoordinate - halfHeight, textWidth + 1, rowHeight);
-                        painter.setPen(Qt::black);
+                        painter.setPen(textColor);
                         painter.drawText(currentTextRect, Qt::AlignVCenter | Qt::AlignLeft | Qt::TextSingleLine, textCoverage);
                     }
                 }

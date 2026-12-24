@@ -30,6 +30,7 @@
 #include <QAbstractItemView>
 #include <QKeyEvent>
 #include <QPointer>
+#include <QSignalBlocker>
 
 namespace pdfviewer
 {
@@ -62,6 +63,9 @@ PDFActionComboBox::PDFActionComboBox(QWidget* parent) :
         executeAction(index.data(Qt::UserRole).value<QAction*>());
     });
     connect(this, &QLineEdit::editingFinished, this, &QLineEdit::clear, Qt::QueuedConnection);
+
+    // Popup is updated by the completer after the signal is emitted
+    connect(this, &QLineEdit::textEdited, this, &PDFActionComboBox::selectSuggestedAction, Qt::QueuedConnection);
 }
 
 QSize PDFActionComboBox::sizeHint() const
@@ -173,29 +177,86 @@ QAction* PDFActionComboBox::getActionFromText() const
         return nullptr;
     }
 
-    for (QAction* action : m_actions)
-    {
-        if (action->isEnabled() && getActionText(action).compare(text, Qt::CaseInsensitive) == 0)
-        {
-            return action;
-        }
-    }
-
+    // Actions are searched in the order of the popup, the first of the equally good matches wins
     QAction* suggestedAction = nullptr;
-    for (QAction* action : m_actions)
-    {
-        if (action->isEnabled() && getActionText(action).contains(text, Qt::CaseInsensitive))
-        {
-            if (suggestedAction)
-            {
-                return nullptr;
-            }
+    MatchQuality suggestedQuality = MatchQuality::None;
 
+    const int rowCount = m_model->rowCount();
+    for (int i = 0; i < rowCount; ++i)
+    {
+        QAction* action = m_model->index(i, 0).data(Qt::UserRole).value<QAction*>();
+
+        if (!action || !action->isEnabled())
+        {
+            continue;
+        }
+
+        const MatchQuality quality = getMatchQuality(getActionText(action), text);
+        if (quality > suggestedQuality)
+        {
             suggestedAction = action;
+            suggestedQuality = quality;
         }
     }
 
     return suggestedAction;
+}
+
+PDFActionComboBox::MatchQuality PDFActionComboBox::getMatchQuality(const QString& actionText, const QString& text)
+{
+    if (actionText.compare(text, Qt::CaseInsensitive) == 0)
+    {
+        return MatchQuality::Exact;
+    }
+
+    qsizetype position = actionText.indexOf(text, 0, Qt::CaseInsensitive);
+
+    if (position == -1)
+    {
+        return MatchQuality::None;
+    }
+
+    if (position == 0)
+    {
+        return MatchQuality::StartOfText;
+    }
+
+    for (; position != -1; position = actionText.indexOf(text, position + 1, Qt::CaseInsensitive))
+    {
+        if (!actionText[position - 1].isLetterOrNumber())
+        {
+            return MatchQuality::StartOfWord;
+        }
+    }
+
+    return MatchQuality::Contains;
+}
+
+void PDFActionComboBox::selectSuggestedAction()
+{
+    QAbstractItemView* popup = completer()->popup();
+    QAction* action = getActionFromText();
+
+    if (!action || !popup->isVisible())
+    {
+        return;
+    }
+
+    const QAbstractItemModel* popupModel = popup->model();
+    const int rowCount = popupModel->rowCount();
+
+    for (int i = 0; i < rowCount; ++i)
+    {
+        const QModelIndex index = popupModel->index(i, 0);
+        if (index.data(Qt::UserRole).value<QAction*>() == action)
+        {
+            // Completer writes the text of the highlighted item to the line edit,
+            // which must not happen while the user is typing.
+            QSignalBlocker blocker(completer());
+            popup->setCurrentIndex(index);
+            break;
+        }
+    }
 }
 
 QString PDFActionComboBox::getActionText(const QAction* action)

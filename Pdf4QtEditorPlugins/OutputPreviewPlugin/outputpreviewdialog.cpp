@@ -83,7 +83,7 @@ OutputPreviewDialog::OutputPreviewDialog(const pdf::PDFDocument* document, pdf::
     connect(ui->inkCoverageLimitEdit, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &OutputPreviewDialog::onInkCoverageLimitChanged);
     connect(ui->richBlackLimitEdit, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, &OutputPreviewDialog::onRichBlackLimtiChanged);
 
-    updatePageImage();
+    // Page image is created, when the dialog is shown - its size is not known yet
     updateInks();
     updatePaperColorWidgets();
     updateAlarmColorButtonIcon();

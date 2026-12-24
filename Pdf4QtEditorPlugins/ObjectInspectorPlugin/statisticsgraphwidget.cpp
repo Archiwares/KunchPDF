@@ -123,7 +123,13 @@ void StatisticsGraphWidget::paintEvent(QPaintEvent* event)
     QPainter painter(this);
     QRect rect = this->rect();
 
-    painter.fillRect(rect, Qt::white);
+    const QColor textColor = palette().color(QPalette::Text);
+    QColor lineColor = textColor;
+    lineColor.setAlphaF(0.55f);
+
+    painter.fillRect(rect, palette().color(QPalette::Base));
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setPen(textColor);
 
     GeometryHint geometryHint = getGeometryHint();
     rect = rect.marginsRemoved(geometryHint.margins);
@@ -157,7 +163,6 @@ void StatisticsGraphWidget::paintEvent(QPaintEvent* event)
         top = currentRect.bottom();
 
         QColor color = (m_selectedColorBox == i) ? selectedColor: item.color;
-        color.setAlphaF(0.8f);
         painter.fillRect(currentRect, color);
         m_colorBoxes.push_back(currentRect);
     }
@@ -171,7 +176,7 @@ void StatisticsGraphWidget::paintEvent(QPaintEvent* event)
         for (size_t i = 0; i < m_statistics.items.size(); ++i)
         {
             QPen pen = painter.pen();
-            pen.setColor((i == m_selectedColorBox) ? selectedColor : Qt::black);
+            pen.setColor((i == m_selectedColorBox) ? selectedColor : lineColor);
             pen.setWidth(geometryHint.markerSize);
             pen.setCapStyle(Qt::RoundCap);
             painter.setPen(pen);
@@ -254,7 +259,7 @@ void StatisticsGraphWidget::paintEvent(QPaintEvent* event)
         }
 
         QPen pen = painter.pen();
-        pen.setColor(Qt::black);
+        pen.setColor(lineColor);
         pen.setWidth(geometryHint.normalLineWidth);
         pen.setCapStyle(Qt::RoundCap);
         painter.setPen(pen);
@@ -267,7 +272,7 @@ void StatisticsGraphWidget::paintEvent(QPaintEvent* event)
         }
 
         pen = painter.pen();
-        pen.setColor(Qt::black);
+        pen.setColor(lineColor);
         pen.setWidth(geometryHint.markerSize);
         pen.setCapStyle(Qt::RoundCap);
         painter.setPen(pen);
