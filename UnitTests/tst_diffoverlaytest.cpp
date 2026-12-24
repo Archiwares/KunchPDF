@@ -79,8 +79,8 @@ void DiffOverlayTest::mainWindowIntegration()
 {
     pdfdiff::MainWindow window(nullptr);
     window.resize(1200, 900);
-    window.setLeftDocument(createDrawing(1.0, Qt::red));
-    window.setRightDocument(createDrawing(2.0, Qt::blue));
+    window.setLeftDocument(createDrawing(1.0, Qt::red), "left.pdf");
+    window.setRightDocument(createDrawing(2.0, Qt::blue), "right.pdf");
     window.updateViewDocument();
     window.performOperation(pdfdiff::MainWindow::Operation::Compare);
     auto widget = window.findChild<pdf::PDFWidget*>();
@@ -112,7 +112,7 @@ void DiffOverlayTest::mainWindowIntegration()
     overlayAction->trigger();
     QCOMPARE(leftScale->value(), 200.0);
     QVERIFY(mode->isEnabled());
-    window.setRightDocument(createDrawing(1.5, Qt::green));
+    window.setRightDocument(createDrawing(1.5, Qt::green), "right2.pdf");
     QCOMPARE(settings->getOverlaySettings().scaleMode, pdfdiff::OverlaySettings::ScaleMode::Original);
     QCOMPARE(leftScale->value(), 100.0);
 }
