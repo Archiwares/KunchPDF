@@ -26,6 +26,7 @@
 #include "pdfviewersettings.h"
 
 #include "pdfwidgetutils.h"
+#include "pdfmoderntheme.h"
 #include "pdftexttospeech.h"
 #include "pdfdrawwidget.h"
 #include "pdfwidgettool.h"
@@ -96,7 +97,7 @@ PDFSidebarWidget::PDFSidebarWidget(pdf::PDFDrawWidgetProxy* proxy,
     ui->setupUi(this);
 
     // Outline
-    QIcon outlineIcon(":/resources/outline.svg");
+    QIcon outlineIcon = pdf::PDFModernTheme::getThemedIcon(QIcon(":/resources/outline.svg"));
     m_outlineTreeModel = new pdf::PDFOutlineTreeItemModel(qMove(outlineIcon), editableOutline, this);
     m_outlineSortProxyTreeModel = new QSortFilterProxyModel(this);
     m_outlineSortProxyTreeModel->setFilterKeyColumn(0);
@@ -214,15 +215,9 @@ PDFSidebarWidget::PDFSidebarWidget(pdf::PDFDrawWidgetProxy* proxy,
     ui->signatureTreeWidget->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(ui->signatureTreeWidget, &QTreeWidget::customContextMenuRequested, this, &PDFSidebarWidget::onSignatureCustomContextMenuRequested);
 
-    if (pdf::PDFWidgetUtils::isDarkTheme())
+    for (QToolButton* button : findChildren<QToolButton*>())
     {
-        for (QToolButton* pushButton : findChildren<QToolButton*>())
-        {
-            QIcon icon = pushButton->icon();
-            QSize iconSize = pushButton->iconSize();
-            QIcon iconDark = pdf::PDFWidgetUtils::convertIconForDarkTheme(icon, iconSize, pushButton->devicePixelRatioF());
-            pushButton->setIcon(iconDark);
-        }
+        button->setIcon(pdf::PDFModernTheme::getThemedIcon(button->icon()));
     }
 
     selectPage(Invalid);
@@ -389,10 +384,6 @@ void PDFSidebarWidget::selectPage(Page page)
         if (pushButton)
         {
             pushButton->setChecked(pageInfo.first == page);
-
-            QFont font = pushButton->font();
-            font.setBold(pageInfo.first == page);
-            pushButton->setFont(font);
         }
 
         if (pageInfo.first == page)
@@ -497,43 +488,46 @@ void PDFSidebarWidget::updateButtons()
 
 void PDFSidebarWidget::updatePageButtonIconSize()
 {
-    const QSize baseIconSize(64, 64);
-    const int baseButtonWidth = 96;
+    int iconExtent = 22;
+    int buttonWidth = 88;
+    bool showText = true;
 
-    qreal scale = 1.0;
     switch (m_settings->getSettings().m_sidebarButtonIconSize)
     {
         case PDFViewerSettings::SidebarButtonIconSizeSmall:
-            scale = 0.4;
+            iconExtent = 18;
+            buttonWidth = 44;
+            showText = false;
             break;
 
         case PDFViewerSettings::SidebarButtonIconSizeMedium:
-            scale = 0.7;
+            iconExtent = 22;
+            buttonWidth = 52;
+            showText = false;
             break;
 
         case PDFViewerSettings::SidebarButtonIconSizeLarge:
-            scale = 1.0;
             break;
 
         case PDFViewerSettings::SidebarButtonIconSizeVeryLarge:
-            scale = 1.25;
+            iconExtent = 28;
+            buttonWidth = 100;
             break;
 
         default:
             break;
     }
 
-    const bool showText = m_settings->getSettings().m_sidebarButtonIconSize >= PDFViewerSettings::SidebarButtonIconSizeLarge;
     const Qt::ToolButtonStyle buttonStyle = showText ? Qt::ToolButtonTextUnderIcon : Qt::ToolButtonIconOnly;
+    const QSize iconSize = pdf::PDFWidgetUtils::scaleDPI(this, QSize(iconExtent, iconExtent));
+    buttonWidth = pdf::PDFWidgetUtils::scaleDPI_x(this, buttonWidth);
 
-    QSize iconSize(qRound(baseIconSize.width() * scale),
-                   qRound(baseIconSize.height() * scale));
-    iconSize.setWidth(qMax(8, iconSize.width()));
-    iconSize.setHeight(qMax(8, iconSize.height()));
-    const int buttonWidth = qMax(8, qRound(baseButtonWidth * scale));
+    QFont buttonFont = font();
+    buttonFont.setPointSizeF(8.0);
 
+    // Scroll area has a line on its right side
     ui->scrollArea->setWidgetResizable(true);
-    ui->scrollArea->setFixedWidth(buttonWidth);
+    ui->scrollArea->setFixedWidth(buttonWidth + 1);
     ui->scrollAreaWidgetContents->setFixedWidth(buttonWidth);
 
     ui->scrollArea->updateGeometry();
@@ -544,8 +538,10 @@ void PDFSidebarWidget::updatePageButtonIconSize()
         if (pageInfo.second.button)
         {
             pageInfo.second.button->setIconSize(iconSize);
+            pageInfo.second.button->setFont(buttonFont);
             pageInfo.second.button->setFixedWidth(buttonWidth);
             pageInfo.second.button->setToolButtonStyle(buttonStyle);
+            pageInfo.second.button->setToolTip(showText ? QString() : pageInfo.second.button->text());
         }
     }
 }
@@ -812,9 +808,9 @@ void PDFSidebarWidget::updateNotes()
 
     if (m_document)
     {
-        QIcon bubbleIcon(":/resources/bubble.svg");
-        QIcon pageIcon(":/resources/page.svg");
-        QIcon userIcon(":/resources/user.svg");
+        QIcon bubbleIcon = pdf::PDFModernTheme::getThemedIcon(QIcon(":/resources/bubble.svg"));
+        QIcon pageIcon = pdf::PDFModernTheme::getThemedIcon(QIcon(":/resources/page.svg"));
+        QIcon userIcon = pdf::PDFModernTheme::getThemedIcon(QIcon(":/resources/user.svg"));
 
         pdf::PDFAnnotationManager annotationManager(m_proxy->getFontCache(),
                                                     m_proxy->getIccProfileCache(),

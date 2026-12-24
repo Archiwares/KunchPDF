@@ -31,6 +31,7 @@
 #include "pdfwidgetannotation.h"
 #include "pdfpainterutils.h"
 #include "pdfwidgetutils.h"
+#include "pdfmoderntheme.h"
 
 #include <QTimer>
 #include <QPainter>
@@ -821,9 +822,7 @@ QColor PDFDrawWidgetProxy::getPaperColor()
 void PDFDrawWidgetProxy::drawPages(QPainter* painter, QRect rect, PDFRenderer::Features features)
 {
     const bool darkScheme = PDFWidgetUtils::isDarkTheme();
-    QColor backgroundColor = darkScheme ? QColor(34, 34, 34) : QColor(Qt::lightGray);
-
-    painter->fillRect(rect, backgroundColor);
+    painter->fillRect(rect, PDFModernTheme::getColor(PDFModernTheme::Color::Canvas));
     QTransform baseMatrix = painter->worldTransform();
 
     // Use current paper color (it can be a bit different from white)
@@ -848,6 +847,17 @@ void PDFDrawWidgetProxy::drawPages(QPainter* painter, QRect rect, PDFRenderer::F
             // Clear the page space by paper color
             if (groupInfo.drawPaper)
             {
+                // Soft shadow around the page
+                painter->save();
+                painter->setRenderHint(QPainter::Antialiasing, true);
+                painter->setPen(Qt::NoPen);
+                painter->setBrush(QColor(0, 0, 0, darkScheme ? 14 : 5));
+                for (int i = 6; i > 0; --i)
+                {
+                    painter->drawRoundedRect(placedRect.adjusted(-i, -i + 2, i, i + 2), i, i);
+                }
+                painter->restore();
+
                 painter->fillRect(placedRect, paperColor);
             }
 

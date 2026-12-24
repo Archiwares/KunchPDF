@@ -21,7 +21,7 @@
 // SOFTWARE.
 
 #include "pdfwidgetutils.h"
-#include "pdfcolorconvertor.h"
+#include "pdfmoderntheme.h"
 
 #include <map>
 #include <set>
@@ -193,9 +193,14 @@ void PDFWidgetUtils::setDarkTheme(bool isLightTheme, bool isDarkTheme)
         QApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
     }
 
-    if (PDFWidgetUtils::isDarkTheme())
-    {
+    // Keep the detected color scheme, so the colors do not change, when
+    // the system switches its color scheme and the application is running.
+    const bool isDark = PDFWidgetUtils::isDarkTheme();
+    QApplication::styleHints()->setColorScheme(isDark ? Qt::ColorScheme::Dark : Qt::ColorScheme::Light);
+
 #ifdef Q_OS_WIN
+    if (isDark)
+    {
         const QOperatingSystemVersion currentOS = QOperatingSystemVersion::current();
 
         if (currentOS.type() == QOperatingSystemVersion::Windows &&
@@ -206,65 +211,10 @@ void PDFWidgetUtils::setDarkTheme(bool isLightTheme, bool isDarkTheme)
                 QApplication::setStyle(fusionStyle);
             }
         }
+    }
 #endif
 
-        QPalette darkPalette = QApplication::palette();
-
-        // Basic colors
-        darkPalette.setColor(QPalette::WindowText, QColor(240, 246, 252));
-        darkPalette.setColor(QPalette::Button, QColor(53, 53, 53));
-        darkPalette.setColor(QPalette::Light, QColor(70, 70, 70));
-        darkPalette.setColor(QPalette::Midlight, QColor(60, 60, 60));
-        darkPalette.setColor(QPalette::Dark, QColor(35, 35, 35));
-        darkPalette.setColor(QPalette::Mid, QColor(40, 40, 40));
-
-        // Texts
-        darkPalette.setColor(QPalette::Text, QColor(220, 220, 220));
-        darkPalette.setColor(QPalette::BrightText, Qt::red);
-        darkPalette.setColor(QPalette::ButtonText, QColor(220, 220, 220));
-
-        // Background
-        darkPalette.setColor(QPalette::Base, QColor(13, 17, 23));
-        darkPalette.setColor(QPalette::Window, QColor(1, 4, 9));
-        darkPalette.setColor(QPalette::Shadow, QColor(20, 20, 20));
-
-        // Highlight
-        darkPalette.setColor(QPalette::Highlight, QColor(42, 130, 218));    // Barva výběru
-        darkPalette.setColor(QPalette::HighlightedText, Qt::black);         // Text ve výběru
-
-        // Links
-        darkPalette.setColor(QPalette::Link, QColor(42, 130, 218));         // Odkazy
-        darkPalette.setColor(QPalette::LinkVisited, QColor(100, 100, 150)); // Navštívené odkazy
-
-        // Alternative background
-        darkPalette.setColor(QPalette::AlternateBase, QColor(66, 66, 66));  // Např. střídavé řádky v tabulce
-
-        // Special roles
-        darkPalette.setColor(QPalette::NoRole, QColor(0, 0, 0, 0));
-
-        // Help
-        darkPalette.setColor(QPalette::ToolTipBase, QColor(53, 53, 53));
-        darkPalette.setColor(QPalette::ToolTipText, QColor(220, 220, 220));
-
-        for (int i = 0; i < QPalette::NColorRoles; ++i)
-        {
-            QColor disabledColor = darkPalette.color(QPalette::Disabled, static_cast<QPalette::ColorRole>(i));
-            disabledColor = disabledColor.darker(200);
-            darkPalette.setColor(QPalette::Disabled, static_cast<QPalette::ColorRole>(i), disabledColor);
-
-            QColor currentColor = darkPalette.color(QPalette::Current, static_cast<QPalette::ColorRole>(i));
-            currentColor = currentColor.lighter(150);
-            darkPalette.setColor(QPalette::Current, static_cast<QPalette::ColorRole>(i), currentColor);
-        }
-
-        // Placeholder text (Qt 5.12+)
-        darkPalette.setColor(QPalette::PlaceholderText, QColor(150, 150, 150));
-
-        // Accents (Qt 6.5+)
-        darkPalette.setColor(QPalette::Accent, QColor(42, 130, 218));
-
-        QApplication::setPalette(darkPalette);
-    }
+    PDFModernTheme::apply();
 }
 
 bool PDFWidgetUtils::isDarkTheme()
@@ -290,22 +240,11 @@ void PDFWidgetUtils::convertActionForDarkTheme(QAction* action, QSize iconSize, 
 
 QIcon PDFWidgetUtils::convertIconForDarkTheme(QIcon icon, QSize iconSize, qreal devicePixelRatioF)
 {
-    QPixmap pixmap(iconSize * devicePixelRatioF);
-    pixmap.setDevicePixelRatio(devicePixelRatioF);
-    pixmap.fill(Qt::transparent);
+    // Themed icon is drawn sharply in every size
+    Q_UNUSED(iconSize);
+    Q_UNUSED(devicePixelRatioF);
 
-    QPainter painter(&pixmap);
-    icon.paint(&painter, QRect(0, 0, iconSize.width(), iconSize.height()));
-    painter.end();
-
-    PDFColorConvertor convertor;
-    convertor.setMode(PDFColorConvertor::Mode::InvertedColors);
-
-    QImage image = pixmap.toImage();
-    image = convertor.convert(image);
-    pixmap = QPixmap::fromImage(image);
-
-    return QIcon(pixmap);
+    return PDFModernTheme::getThemedIcon(icon);
 }
 
 void PDFWidgetUtils::checkMenuAccessibility(QWidget* widget)

@@ -68,6 +68,7 @@ class PDFOptionalContentTreeItemModel;
 
 namespace pdfviewer
 {
+class PDFWelcomeWidget;
 class PDFSidebarWidget;
 class PDFAdvancedFindWidget;
 
@@ -86,6 +87,7 @@ public:
 
     virtual void updateUI(bool fullUpdate) override;
     virtual QMenu* addToolMenu(QString name, pdf::PDFPlugin::PluginMenuLocation location) override;
+    virtual void addPluginTool(const QString& pluginName, QMenu* menu, const std::vector<QAction*>& toolbarActions) override;
     virtual void setStatusBarMessage(QString message, int time) override;
     virtual void setDocument(const pdf::PDFModifiedDocument& document) override;
     virtual void adjustToolbar(QToolBar* toolbar) override;
@@ -117,6 +119,7 @@ private:
     QSpinBox* m_pageNumberSpinBox;
     QLabel* m_pageNumberLabel;
     QDoubleSpinBox* m_pageZoomSpinBox;
+    PDFWelcomeWidget* m_welcomeWidget = nullptr;
     bool m_isLoadingUI;
     pdf::PDFProgress* m_progress;
     PDFWinTaskBarProgress* m_progressTaskbarIndicator;

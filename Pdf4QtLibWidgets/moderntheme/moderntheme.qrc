@@ -1,0 +1,7 @@
+<RCC>
+    <qresource prefix="/moderntheme">
+        <file>kunch.qss</file>
+        <file>chevron-dark.svg</file>
+        <file>chevron-light.svg</file>
+    </qresource>
+</RCC>

@@ -77,6 +77,7 @@ public:
 
 signals:
     void fileOpenRequest(QString fileName);
+    void recentFilesChanged();
 
 private:
     /// Updates recent files actions / recent file list

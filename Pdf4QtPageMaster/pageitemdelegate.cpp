@@ -24,6 +24,7 @@
 #include "pageitemmodel.h"
 #include "pageitempreviewrenderer.h"
 #include "pdfwidgetutils.h"
+#include "pdfmoderntheme.h"
 #include "pdfpainterutils.h"
 
 #include <QPainter>
@@ -71,6 +72,19 @@ void PageItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
 
     QRect pageImageRect;
 
+    // Draw background of the item under the mouse cursor and of the selected item
+    const bool isSelected = option.state.testFlag(QStyle::State_Selected);
+    const bool isHovered = option.state.testFlag(QStyle::State_MouseOver);
+    if (isSelected || isHovered)
+    {
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(pdf::PDFModernTheme::getColor(isSelected ? pdf::PDFModernTheme::Color::Selected : pdf::PDFModernTheme::Color::Hover));
+        painter->drawRoundedRect(rect.adjusted(1, 1, -1, -1), 6, 6);
+        painter->restore();
+    }
+
     // Draw page preview
     if (!item->groups.empty())
     {
@@ -88,7 +102,7 @@ void PageItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
             m_previewRenderer->requestPreview(item, pageImageRect, sourceIndex.row(), m_dpiScaleRatio);
         }
 
-        painter->setPen(QPen(Qt::black));
+        painter->setPen(pdf::PDFModernTheme::getColor(isSelected ? pdf::PDFModernTheme::Color::Accent : pdf::PDFModernTheme::Color::Stroke));
         painter->setBrush(Qt::NoBrush);
         painter->drawRect(pageImageRect);
     }
@@ -103,13 +117,6 @@ void PageItemDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     textRect.translate(0, textRect.height());
     const QString pageText = option.fontMetrics.elidedText(item->pagesCaption, Qt::ElideRight, textRect.width() - horizontalSpacing * 2);
     painter->drawText(textRect, Qt::AlignCenter | Qt::TextSingleLine, pageText);
-
-    if (option.state.testFlag(QStyle::State_Selected))
-    {
-        QColor selectedColor = option.palette.color(QPalette::Active, QPalette::Highlight);
-        selectedColor.setAlphaF(0.3f);
-        painter->fillRect(rect, selectedColor);
-    }
 
     QPoint tagPoint = rect.topRight() + QPoint(-horizontalSpacing, verticalSpacing);
     for (const QString& tag : item->tags)

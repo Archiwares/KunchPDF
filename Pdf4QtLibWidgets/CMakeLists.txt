@@ -29,6 +29,9 @@ add_library(Pdf4QtLibWidgets SHARED
     sources/pdfwidgetutils.cpp
     sources/pdfwidgettool.h
     sources/pdfwidgetutils.h
+    sources/pdfmoderntheme.cpp
+    sources/pdfmoderntheme.h
+    moderntheme/moderntheme.qrc
     sources/pdfcertificatemanagerdialog.cpp
     sources/pdfcertificatemanagerdialog.h
     sources/pdfcertificatemanagerdialog.ui

@@ -30,7 +30,7 @@
     <widget class="QScrollArea" name="scrollArea">
      <property name="minimumSize">
       <size>
-       <width>96</width>
+       <width>44</width>
        <height>0</height>
       </size>
      </property>
@@ -71,7 +71,7 @@
           <widget class="QToolButton" name="outlineButton">
            <property name="minimumSize">
             <size>
-             <width>96</width>
+             <width>44</width>
              <height>0</height>
             </size>
            </property>
@@ -108,7 +108,7 @@
           <widget class="QToolButton" name="thumbnailsButton">
            <property name="minimumSize">
             <size>
-             <width>96</width>
+             <width>44</width>
              <height>0</height>
             </size>
            </property>
@@ -140,7 +140,7 @@
           <widget class="QToolButton" name="optionalContentButton">
            <property name="minimumSize">
             <size>
-             <width>96</width>
+             <width>44</width>
              <height>0</height>
             </size>
            </property>
@@ -172,7 +172,7 @@
           <widget class="QToolButton" name="attachmentsButton">
            <property name="minimumSize">
             <size>
-             <width>96</width>
+             <width>44</width>
              <height>0</height>
             </size>
            </property>
@@ -204,7 +204,7 @@
           <widget class="QToolButton" name="speechButton">
            <property name="minimumSize">
             <size>
-             <width>96</width>
+             <width>44</width>
              <height>0</height>
             </size>
            </property>
@@ -236,7 +236,7 @@
           <widget class="QToolButton" name="signaturesButton">
            <property name="minimumSize">
             <size>
-             <width>96</width>
+             <width>44</width>
              <height>0</height>
             </size>
            </property>
@@ -268,7 +268,7 @@
           <widget class="QToolButton" name="bookmarksButton">
            <property name="minimumSize">
             <size>
-             <width>96</width>
+             <width>44</width>
              <height>0</height>
             </size>
            </property>
@@ -297,7 +297,7 @@
           <widget class="QToolButton" name="notesButton">
            <property name="minimumSize">
             <size>
-             <width>96</width>
+             <width>44</width>
              <height>0</height>
             </size>
            </property>

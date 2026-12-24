@@ -1,11 +1,1 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg version="1.1" id="Vrstva_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-	 width="24px" height="24px" viewBox="0 0 24 24" enable-background="new 0 0 24 24" xml:space="preserve">
-<g>
-	<rect x="2.500" y="2.500" fill="none" stroke="#292D32" stroke-width="1.2" stroke-miterlimit="10" width="9.000" height="9.000"/>
-	<rect x="12.500" y="2.500" fill="none" stroke="#292D32" stroke-width="1.2" stroke-miterlimit="10" width="9.000" height="9.000"/>
-	<rect x="2.500" y="12.500" fill="none" stroke="#292D32" stroke-width="1.2" stroke-miterlimit="10" width="9.000" height="9.000"/>
-	<rect x="12.500" y="12.500" fill="#292D32" stroke="#292D32" stroke-width="1.2" stroke-miterlimit="10" width="9.000" height="9.000"/>
-</g>
-</svg>
+<svg fill="#242424" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20"><path d="M6.09 4H5.05A2.5 2.5 0 0 1 7.5 2H14a4 4 0 0 1 4 4v6.5a2.5 2.5 0 0 1-2 2.45v-1.04c.58-.2 1-.76 1-1.41V6a3 3 0 0 0-3-3H7.5c-.65 0-1.2.42-1.41 1M4.5 5A2.5 2.5 0 0 0 2 7.5v8A2.5 2.5 0 0 0 4.5 18h8a2.5 2.5 0 0 0 2.5-2.5v-8A2.5 2.5 0 0 0 12.5 5zM3 7.5C3 6.67 3.67 6 4.5 6h8c.83 0 1.5.67 1.5 1.5v8c0 .83-.67 1.5-1.5 1.5h-8A1.5 1.5 0 0 1 3 15.5z"/></svg>

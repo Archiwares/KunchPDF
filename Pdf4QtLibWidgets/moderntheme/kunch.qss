@@ -1,0 +1,70 @@
+QMainWindow { background: @window@; }
+QMainWindow::separator { background: @border@; width: 1px; height: 1px; }
+QMainWindow::separator:hover { background: @accent@; }
+
+QMenuBar { background: @window@; color: @text@; border: none; padding: 5px 6px 1px 6px; spacing: 0px; }
+QMenuBar::item { background: transparent; padding: 5px 10px; border-radius: 4px; }
+QMenuBar::item:selected { background: @hover@; }
+QMenuBar::item:pressed { background: @pressed@; }
+
+QToolBar { background: @window@; border: none; border-bottom: 1px solid @border@; padding: 4px 8px 6px 8px; spacing: 2px; }
+QToolBar::separator { background: @border@; width: 1px; height: 1px; margin: 6px 6px; }
+QToolBar QLabel { color: @text2@; padding: 0px 4px; }
+QToolBar QToolButton { background: transparent; color: @text@; border: none; border-radius: 5px; padding: 6px; }
+QToolBar QToolButton[popupMode="1"] { padding-right: 22px; }
+QToolBar QToolButton[popupMode="2"] { padding-right: 20px; }
+QToolBar QToolButton:hover { background: @hover@; }
+QToolBar QToolButton:pressed, QToolBar QToolButton:open { background: @pressed@; }
+QToolBar QToolButton:checked, QToolBar QToolButton[toolActive="true"] { background: @selected@; }
+QToolBar QToolButton:disabled { color: @disabled@; background: transparent; }
+QToolBar QToolButton::menu-button { border: none; width: 16px; border-top-right-radius: 5px; border-bottom-right-radius: 5px; }
+QToolBar QToolButton::menu-button:hover { background: @pressed@; }
+QToolBar QToolButton::menu-arrow { image: url(@chevron@); width: 12px; height: 12px; }
+QToolBar QToolButton::menu-indicator { image: url(@chevron@); width: 12px; height: 12px; subcontrol-origin: padding; subcontrol-position: center right; right: 5px; }
+QToolBar QToolButton#qt_toolbar_ext_button { padding: 2px; }
+
+QToolBar > QLineEdit, QMenuBar QLineEdit, QLineEdit#outlineSearchLineEdit, QLineEdit#notesSearchLineEdit {
+    background: @base@; color: @text@; border: 1px solid @stroke@; border-radius: 5px; padding: 4px 8px; selection-background-color: @accent@; selection-color: @accentText@; }
+QToolBar > QLineEdit:focus, QMenuBar QLineEdit:focus, QLineEdit#outlineSearchLineEdit:focus, QLineEdit#notesSearchLineEdit:focus { border: 1px solid @accent@; }
+
+QMenu { background: @menu@; color: @text@; border: 1px solid @stroke@; padding: 5px; }
+QMenu::item { background: transparent; padding: 7px 28px 7px 10px; border-radius: 4px; margin: 1px 0px; }
+QMenu::icon { padding-left: 10px; }
+QMenu::item:selected { background: @menuHover@; }
+QMenu::item:disabled { color: @disabled@; }
+QMenu::separator { height: 1px; background: @stroke@; margin: 5px 8px; }
+
+QStatusBar { background: @window@; color: @text2@; border-top: 1px solid @border@; }
+QStatusBar::item { border: none; }
+
+QDockWidget { color: @text@; border: none; }
+QDockWidget::title { background: @window@; padding: 9px 12px; border-bottom: 1px solid @border@; text-align: left; }
+
+QWidget#PDFSidebarWidget, QScrollArea#scrollArea, QWidget#scrollAreaWidgetContents { background: @window@; border: none; }
+QScrollArea#scrollArea { border-right: 1px solid @border@; }
+QWidget#scrollAreaWidgetContents QToolButton { background: transparent; color: @text2@; border: none; border-radius: 6px; padding: 7px 0px 6px 0px; margin: 2px 4px; }
+QWidget#scrollAreaWidgetContents QToolButton:hover { background: @hover@; color: @text@; }
+QWidget#scrollAreaWidgetContents QToolButton:checked { background: @selected@; color: @text@; }
+QWidget#scrollAreaWidgetContents QToolButton:disabled { color: @disabled@; background: transparent; }
+QWidget#PDFSidebarWidget QAbstractItemView { background: @window@; border: none; outline: none; }
+QWidget#PDFSidebarWidget QTreeView::item { padding: 5px 2px; }
+
+QGroupBox { border: 1px solid @border@; border-radius: 6px; margin-top: 9px; padding-top: 6px; }
+QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 10px; padding: 0px 5px; color: @text2@; }
+
+QScrollBar:vertical { background: transparent; width: 12px; margin: 0px; border: none; }
+QScrollBar:horizontal { background: transparent; height: 12px; margin: 0px; border: none; }
+QScrollBar::handle:vertical { background: @scroll@; min-height: 36px; border-radius: 3px; margin: 3px 3px; }
+QScrollBar::handle:horizontal { background: @scroll@; min-width: 36px; border-radius: 3px; margin: 3px 3px; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0px; height: 0px; border: none; background: none; }
+QScrollBar::add-page, QScrollBar::sub-page { background: none; }
+
+QLabel#welcomeTitle { color: @text@; font-size: 26px; font-weight: 600; }
+QLabel#welcomeText { color: @text2@; font-size: 13px; }
+QLabel#welcomeHeading { color: @text2@; font-size: 13px; font-weight: 600; padding: 30px 0px 6px 12px; }
+QPushButton#welcomeOpenButton { background: @accent@; color: @accentText@; border: none; border-radius: 6px; padding: 9px 30px; font-size: 14px; font-weight: 600; }
+QPushButton#welcomeOpenButton:hover { background: @accentHover@; }
+QToolButton#welcomeRecentButton { background: transparent; color: @text@; border: none; border-radius: 6px; padding: 9px 12px; font-size: 13px; }
+QToolButton#welcomeRecentButton:hover { background: @hover@; }
+
+QToolTip { background: @menu@; color: @text@; border: 1px solid @stroke@; padding: 4px 7px; }

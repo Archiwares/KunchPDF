@@ -92,6 +92,10 @@
 namespace pdfviewer
 {
 
+/// Version of the arrangement of toolbars and dock widgets. Arrangement
+/// stored by a program with a different version is ignored.
+static constexpr int WINDOW_STATE_VERSION = 2;
+
 PDFActionManager::PDFActionManager(QObject* parent) :
     BaseClass(parent),
     m_actions(),
@@ -259,13 +263,13 @@ void PDFActionManager::initActions(QSize iconSize, bool initializeStampActions)
         getAction(CreateStickyNoteNote)->setData(int(pdf::TextAnnotationIcon::Note));
         getAction(CreateStickyNoteParagraph)->setData(int(pdf::TextAnnotationIcon::Paragraph));
 
-        getAction(CreateStickyNoteComment)->setIcon(pdf::PDFTextAnnotation::createIcon("Comment", iconSize));
-        getAction(CreateStickyNoteHelp)->setIcon(pdf::PDFTextAnnotation::createIcon("Help", iconSize));
-        getAction(CreateStickyNoteInsert)->setIcon(pdf::PDFTextAnnotation::createIcon("Insert", iconSize));
-        getAction(CreateStickyNoteKey)->setIcon(pdf::PDFTextAnnotation::createIcon("Key", iconSize));
-        getAction(CreateStickyNoteNewParagraph)->setIcon(pdf::PDFTextAnnotation::createIcon("NewParagraph", iconSize));
-        getAction(CreateStickyNoteNote)->setIcon(pdf::PDFTextAnnotation::createIcon("Note", iconSize));
-        getAction(CreateStickyNoteParagraph)->setIcon(pdf::PDFTextAnnotation::createIcon("Paragraph", iconSize));
+        getAction(CreateStickyNoteComment)->setIcon(QIcon(":/resources/sticky-comment.svg"));
+        getAction(CreateStickyNoteHelp)->setIcon(QIcon(":/resources/sticky-help.svg"));
+        getAction(CreateStickyNoteInsert)->setIcon(QIcon(":/resources/sticky-insert.svg"));
+        getAction(CreateStickyNoteKey)->setIcon(QIcon(":/resources/sticky-key.svg"));
+        getAction(CreateStickyNoteNewParagraph)->setIcon(QIcon(":/resources/sticky-new-paragraph.svg"));
+        getAction(CreateStickyNoteNote)->setIcon(QIcon(":/resources/sticky-note.svg"));
+        getAction(CreateStickyNoteParagraph)->setIcon(QIcon(":/resources/sticky-paragraph.svg"));
     }
 
     if (hasActions({ CreateTextHighlight, CreateTextUnderline, CreateTextStrikeout, CreateTextSquiggly }))
@@ -362,14 +366,11 @@ void PDFActionManager::initActions(QSize iconSize, bool initializeStampActions)
 
 void PDFActionManager::styleActions()
 {
-    if (pdf::PDFWidgetUtils::isDarkTheme())
-    {
-        qreal devicePixelRatio = qGuiApp->devicePixelRatio();
+    qreal devicePixelRatio = qGuiApp->devicePixelRatio();
 
-        // Convert icons to dark theme icons
-        pdf::PDFWidgetUtils::convertActionsForDarkTheme(m_actions, m_iconSize, devicePixelRatio);
-        pdf::PDFWidgetUtils::convertActionsForDarkTheme(m_additionalActions, m_iconSize, devicePixelRatio);
-    }
+    // Draw icons in the color of the current theme
+    pdf::PDFWidgetUtils::convertActionsForDarkTheme(m_actions, m_iconSize, devicePixelRatio);
+    pdf::PDFWidgetUtils::convertActionsForDarkTheme(m_additionalActions, m_iconSize, devicePixelRatio);
 }
 
 bool PDFActionManager::hasActions(const std::initializer_list<Action>& actionTypes) const
@@ -1975,7 +1976,7 @@ void PDFProgramController::readSettings(Settings settingsFlags)
         if (geometry.isEmpty())
         {
             QRect availableGeometry = QApplication::primaryScreen()->availableGeometry();
-            QRect windowRect(0, 0, availableGeometry.width() / 2, availableGeometry.height() / 2);
+            QRect windowRect(0, 0, availableGeometry.width() * 4 / 5, availableGeometry.height() * 17 / 20);
             windowRect = windowRect.translated(availableGeometry.center() - windowRect.center());
             m_mainWindow->setGeometry(windowRect);
         }
@@ -1987,7 +1988,7 @@ void PDFProgramController::readSettings(Settings settingsFlags)
         QByteArray state = settings.value("windowState", QByteArray()).toByteArray();
         if (!state.isEmpty())
         {
-            m_mainWindow->restoreState(state);
+            m_mainWindow->restoreState(state, WINDOW_STATE_VERSION);
         }
     }
 
@@ -2733,8 +2734,6 @@ void PDFProgramController::loadPlugins()
     };
     std::sort(m_loadedPlugins.begin(), m_loadedPlugins.end(), comparator);
 
-    bool isPluginToolBarBreakNeeded = true;
-
     for (const auto& plugin : m_loadedPlugins)
     {
         plugin.second->setDataExchangeInterface(this);
@@ -2745,28 +2744,6 @@ void PDFProgramController::loadPlugins()
 
         if (!actions.empty())
         {
-            QToolBar* toolBar = nullptr;
-
-            // A plugin with many actions can keep its toolbar small, or have no
-            // toolbar at all, and offer all the actions in its menu only.
-            if (!toolbarActions.empty())
-            {
-                if (isPluginToolBarBreakNeeded)
-                {
-                    // Toolbars of the plugins are placed in their own row, so they do not
-                    // push the toolbar of the application out of the window. Qt does not
-                    // wrap the toolbars by itself, a new row is created only by a toolbar
-                    // break. The user can rearrange the toolbars, the arrangement is then
-                    // restored from the window state.
-                    m_mainWindow->addToolBarBreak();
-                    isPluginToolBarBreakNeeded = false;
-                }
-
-                toolBar = m_mainWindow->addToolBar(plugin.first.name);
-                toolBar->setObjectName(QString("Plugin_Toolbar_%1").arg(plugin.first.name));
-                m_mainWindowInterface->adjustToolbar(toolBar);
-            }
-
             QMenu* menu = m_mainWindowInterface->addToolMenu(plugin.second->getPluginMenuName(), plugin.second->getPluginMenuLocation());
             for (QAction* action : actions)
             {
@@ -2780,16 +2757,8 @@ void PDFProgramController::loadPlugins()
                 menu->addAction(action);
             }
 
-            for (QAction* action : toolbarActions)
-            {
-                if (!action)
-                {
-                    toolBar->addSeparator();
-                    continue;
-                }
-
-                toolBar->addAction(action);
-            }
+            // Main window decides, how the tools of the plugin are placed on its toolbar
+            m_mainWindowInterface->addPluginTool(plugin.first.name, menu, toolbarActions);
         }
     }
 }
@@ -2800,7 +2769,7 @@ void PDFProgramController::writeSettings()
 
     QSettings settings(QSettings::IniFormat, QSettings::UserScope, QCoreApplication::organizationName(), QCoreApplication::applicationName());
     settings.setValue("geometry", m_mainWindow->saveGeometry());
-    settings.setValue("windowState", m_mainWindow->saveState());
+    settings.setValue("windowState", m_mainWindow->saveState(WINDOW_STATE_VERSION));
 
     m_settings->writeSettings(settings);
 

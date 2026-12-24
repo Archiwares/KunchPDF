@@ -33,6 +33,8 @@ add_library(Pdf4QtLibGui SHARED
     pdfencryptionstrengthhintwidget.h
     pdfoptimizedocumentdialog.cpp
     pdfoptimizedocumentdialog.h
+    pdfmodernui.cpp
+    pdfmodernui.h
     pdfoptimizeimagesdialog.cpp
     pdfoptimizeimagesdialog.h
     pdfprogramcontroller.cpp

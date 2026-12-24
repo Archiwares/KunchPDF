@@ -36,6 +36,7 @@
 #include "pdfwidgetutils.h"
 
 #include <QToolBar>
+#include <QToolButton>
 #include <QDesktopServices>
 #include <QMessageBox>
 #include <QInputDialog>
@@ -47,6 +48,10 @@
 
 namespace pdfdiff
 {
+
+/// Version of the arrangement of toolbars. Arrangement stored by a program
+/// with a different version is ignored.
+static constexpr int WINDOW_STATE_VERSION = 2;
 
 MainWindow::MainWindow(QWidget* parent) :
     QMainWindow(parent),
@@ -138,26 +143,30 @@ MainWindow::MainWindow(QWidget* parent) :
     mainToolbar->addAction(ui->actionCompare);
     mainToolbar->addAction(ui->actionCreate_Compare_Report);
     mainToolbar->addAction(ui->actionSave_Differences_to_XML);
+    mainToolbar->addSeparator();
+    mainToolbar->addActions({ ui->actionPrevious_Difference, ui->actionNext_Difference });
+    mainToolbar->addSeparator();
+    mainToolbar->addActions({ ui->actionView_Differences, ui->actionView_Left, ui->actionView_Right, ui->actionView_Overlay });
+    mainToolbar->addSeparator();
+    mainToolbar->addActions({ ui->actionShow_Pages_with_Differences, ui->actionSynchronize_View_with_Differences });
+    mainToolbar->addSeparator();
+    mainToolbar->addActions({ ui->actionFilter_Text, ui->actionFilter_Vector_Graphics, ui->actionFilter_Images, ui->actionFilter_Shading, ui->actionFilter_Page_Movement });
+    mainToolbar->setMovable(false);
+    mainToolbar->setIconSize(pdf::PDFWidgetUtils::scaleDPI(this, QSize(20, 20)));
+    ui->menuToolbars->addAction(mainToolbar->toggleViewAction());
 
-    QToolBar* differencesToolbar = addToolBar(tr("&Differences"));
-    differencesToolbar->setObjectName("differences_toolbar");
-    differencesToolbar->addActions({ ui->actionPrevious_Difference, ui->actionNext_Difference });
-
-    QToolBar* viewToolbar = addToolBar(tr("&View"));
-    viewToolbar->setObjectName("view_toolbar");
-    viewToolbar->addActions({ ui->actionView_Differences, ui->actionView_Left, ui->actionView_Right, ui->actionView_Overlay });
-    viewToolbar->addSeparator();
-    viewToolbar->addActions({ ui->actionShow_Pages_with_Differences, ui->actionSynchronize_View_with_Differences });
-    viewToolbar->addSeparator();
-    viewToolbar->addActions({ ui->actionFilter_Text, ui->actionFilter_Vector_Graphics, ui->actionFilter_Images, ui->actionFilter_Shading, ui->actionFilter_Page_Movement });
-
-    QSize iconSize = pdf::PDFWidgetUtils::scaleDPI(this, QSize(24, 24));
-    auto toolbars = findChildren<QToolBar*>();
-    for (QToolBar* toolbar : toolbars)
+    // Main commands have a label
+    auto showLabel = [mainToolbar](QAction* action, const QString& label)
     {
-        toolbar->setIconSize(iconSize);
-        ui->menuToolbars->addAction(toolbar->toggleViewAction());
-    }
+        action->setIconText(label);
+        if (QToolButton* button = qobject_cast<QToolButton*>(mainToolbar->widgetForAction(action)))
+        {
+            button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        }
+    };
+    showLabel(ui->actionOpen_Left, tr("Open left"));
+    showLabel(ui->actionOpen_Right, tr("Open right"));
+    showLabel(ui->actionCompare, tr("Compare"));
 
     connect(&m_mapper, &QSignalMapper::mappedInt, this, &MainWindow::onMappedActionTriggered);
 
@@ -172,10 +181,7 @@ MainWindow::MainWindow(QWidget* parent) :
         }
     }
 
-    if (pdf::PDFWidgetUtils::isDarkTheme())
-    {
-        pdf::PDFWidgetUtils::convertActionsForDarkTheme(actions, iconSize, qGuiApp->devicePixelRatio());
-    }
+    pdf::PDFWidgetUtils::convertActionsForDarkTheme(actions, mainToolbar->iconSize(), qGuiApp->devicePixelRatio());
 
     connect(m_progress, &pdf::PDFProgress::progressStarted, this, &MainWindow::onProgressStarted);
     connect(m_progress, &pdf::PDFProgress::progressStep, this, &MainWindow::onProgressStep);
@@ -343,7 +349,7 @@ void MainWindow::loadSettings()
     QByteArray state = settings.value("windowState", QByteArray()).toByteArray();
     if (!state.isEmpty())
     {
-        restoreState(state);
+        restoreState(state, WINDOW_STATE_VERSION);
     }
     settings.endGroup();
 
@@ -373,7 +379,7 @@ void MainWindow::saveSettings()
     QSettings settings(QSettings::IniFormat, QSettings::UserScope, QCoreApplication::organizationName(), QCoreApplication::applicationName());
     settings.beginGroup("MainWindow");
     settings.setValue("geometry", saveGeometry());
-    settings.setValue("windowState", saveState());
+    settings.setValue("windowState", saveState(WINDOW_STATE_VERSION));
     settings.endGroup();
 
     settings.beginGroup("Settings");

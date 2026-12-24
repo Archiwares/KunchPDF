@@ -34,6 +34,7 @@
 
 #include "pdfaction.h"
 #include "pdfwidgetutils.h"
+#include "pdfmoderntheme.h"
 #include "pdfdocumentreader.h"
 #include "pdfdocumentwriter.h"
 #include "pdfimageoptimizer.h"
@@ -53,6 +54,7 @@
 #include <QDoubleSpinBox>
 #include <QFormLayout>
 #include <QToolBar>
+#include <QToolButton>
 #include <QDesktopServices>
 #include <QImageReader>
 #include <QPixmapCache>
@@ -776,6 +778,10 @@ private:
     QString m_filterText;
 };
 
+/// Version of the arrangement of toolbars. Arrangement stored by a program
+/// with a different version is ignored.
+static constexpr int WINDOW_STATE_VERSION = 2;
+
 MainWindow::MainWindow(QWidget* parent) :
     QMainWindow(parent),
     ui(new Ui::MainWindow),
@@ -984,54 +990,61 @@ MainWindow::MainWindow(QWidget* parent) :
     mainToolbar->setObjectName("main_toolbar");
     mainToolbar->addAction(ui->actionAddDocuments);
     mainToolbar->addSeparator();
-    mainToolbar->addActions({ ui->actionCloneSelection, ui->actionRemoveSelection });
-    mainToolbar->addSeparator();
     mainToolbar->addActions({ ui->actionUndo, ui->actionRedo });
     mainToolbar->addSeparator();
-    mainToolbar->addActions({ ui->actionCut, ui->actionCopy, ui->actionPaste });
+    mainToolbar->addActions({ ui->actionCut, ui->actionCopy, ui->actionPaste, ui->actionCloneSelection, ui->actionRemoveSelection });
+    mainToolbar->addSeparator();
+    mainToolbar->addActions({ ui->actionRotate_Left, ui->actionRotate_Right, ui->actionCropPages, ui->actionPageGeometry });
     mainToolbar->addSeparator();
     mainToolbar->addActions({ ui->actionGroup, ui->actionUngroup });
     mainToolbar->addSeparator();
-    mainToolbar->addAction(ui->actionPageGeometry);
-    mainToolbar->addAction(ui->actionCropPages);
-    mainToolbar->addAction(ui->actionProperties);
-    QToolBar* insertToolbar = addToolBar(tr("&Insert"));
-    insertToolbar->setObjectName("insert_toolbar");
-    insertToolbar->addActions({ ui->actionInsert_PDF, ui->actionInsertPDFPages, ui->actionInsert_Image, ui->actionInsert_Empty_Page });
-    QToolBar* selectToolbar = addToolBar(tr("&Select"));
-    selectToolbar->setObjectName("select_toolbar");
-    selectToolbar->addActions({ ui->actionSelect_None, ui->actionSelect_All, ui->actionSelectPageRange, ui->actionSelect_Even, ui->actionSelect_Odd, ui->actionSelect_Portrait, ui->actionSelect_Landscape, ui->actionInvert_Selection, ui->actionSelectVisible });
-    QToolBar* regroupToolbar = addToolBar(tr("&Regroup"));
-    regroupToolbar->setObjectName("regroup_toolbar");
-    regroupToolbar->addActions({ ui->actionRegroup_Even_Odd, ui->actionRegroup_by_Page_Pairs, ui->actionRegroup_by_Outline, ui->actionRegroup_by_Alternating_Pages, ui->actionRegroup_by_Alternating_Pages_Reversed_Order, ui->actionRegroup_Reverse });
-    QToolBar* arrangeToolbar = addToolBar(tr("&Arrange"));
-    arrangeToolbar->setObjectName("arrange_toolbar");
-    arrangeToolbar->addActions({ ui->actionSortByFileName, ui->actionSortBySource, ui->actionSortByPageNumber, ui->actionReverseOrder, ui->actionResetRotation });
-    QToolBar* zoomToolbar = addToolBar(tr("&Zoom"));
-    zoomToolbar->setObjectName("zoom_toolbar");
-    zoomToolbar->addActions({ ui->actionZoom_In, ui->actionZoom_Out });
-    QToolBar* makeToolbar = addToolBar(tr("Ma&ke"));
-    makeToolbar->setObjectName("make_toolbar");
-    makeToolbar->addActions({ ui->actionUnited_Document, ui->actionSeparate_to_Multiple_Documents, ui->actionSeparate_to_Multiple_Documents_Grouped, ui->actionSplit });
-    QToolBar* searchToolbar = addToolBar(tr("&Search"));
-    searchToolbar->setObjectName("search_toolbar");
-    m_searchEdit->setClearButtonEnabled(true);
-    m_searchEdit->setPlaceholderText(tr("Search workspace"));
-    m_searchEdit->setMinimumWidth(pdf::PDFWidgetUtils::scaleDPI_x(this, 180));
-    m_searchResultLabel->setMinimumWidth(pdf::PDFWidgetUtils::scaleDPI_x(this, 90));
-    searchToolbar->addWidget(new QLabel(tr("Search"), this));
-    searchToolbar->addWidget(m_searchEdit);
-    searchToolbar->addAction(ui->actionClearSearch);
-    searchToolbar->addSeparator();
-    searchToolbar->addWidget(m_searchResultLabel);
+    mainToolbar->addActions({ ui->actionZoom_Out, ui->actionZoom_In });
+    mainToolbar->addSeparator();
 
-    QSize iconSize = pdf::PDFWidgetUtils::scaleDPI(this, QSize(24, 24));
-    auto toolbars = findChildren<QToolBar*>();
-    for (QToolBar* toolbar : toolbars)
+    QMenu* selectMenu = new QMenu(this);
+    selectMenu->addActions({ ui->actionSelect_All, ui->actionSelect_None, ui->actionInvert_Selection });
+    selectMenu->addSeparator();
+    selectMenu->addActions({ ui->actionSelectPageRange, ui->actionSelectVisible, ui->actionSelect_Even, ui->actionSelect_Odd, ui->actionSelect_Portrait, ui->actionSelect_Landscape });
+
+    // Less frequent commands are grouped into menus with a label
+    auto addMenuButton = [mainToolbar](QMenu* menu, const QIcon& icon, const QString& label)
     {
-        toolbar->setIconSize(iconSize);
-        ui->menuToolbars->addAction(toolbar->toggleViewAction());
-    }
+        QToolButton* button = new QToolButton(mainToolbar);
+        button->setIcon(pdf::PDFModernTheme::getThemedIcon(icon));
+        button->setText(label);
+        button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        button->setPopupMode(QToolButton::InstantPopup);
+        button->setMenu(menu);
+        button->setAutoRaise(true);
+        mainToolbar->addWidget(button);
+        return button;
+    };
+
+    addMenuButton(ui->menuInsert, ui->actionInsert_PDF->icon(), tr("Insert"));
+    addMenuButton(selectMenu, ui->actionSelect_All->icon(), tr("Select"));
+    addMenuButton(ui->menuSort, ui->actionSortByFileName->icon(), tr("Sort"));
+    addMenuButton(ui->menuRegroup, ui->actionRegroup_Even_Odd->icon(), tr("Regroup"));
+
+    QWidget* spacer = new QWidget(mainToolbar);
+    spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    mainToolbar->addWidget(spacer);
+
+    m_searchEdit->setClearButtonEnabled(true);
+    m_searchEdit->setPlaceholderText(tr("Search pages"));
+    m_searchEdit->setFixedWidth(pdf::PDFWidgetUtils::scaleDPI_x(this, 180));
+    mainToolbar->addWidget(m_searchResultLabel);
+    mainToolbar->addWidget(m_searchEdit);
+    mainToolbar->addSeparator();
+
+    QToolButton* makeButton = addMenuButton(ui->menuMake, ui->actionUnited_Document->icon(), tr("Create PDF"));
+    makeButton->setToolTip(tr("Create new documents from the pages"));
+
+    // Search is cleared by the button in the search box
+    addAction(ui->actionClearSearch);
+
+    mainToolbar->setMovable(false);
+    mainToolbar->setIconSize(pdf::PDFWidgetUtils::scaleDPI(this, QSize(20, 20)));
+    ui->menuToolbars->addAction(mainToolbar->toggleViewAction());
 
     connect(&m_mapper, &QSignalMapper::mappedInt, this, &MainWindow::onMappedActionTriggered);
     connect(ui->documentItemsView->selectionModel(), &QItemSelectionModel::selectionChanged, this, &MainWindow::updateActions);
@@ -1058,10 +1071,7 @@ MainWindow::MainWindow(QWidget* parent) :
         }
     }
 
-    if (pdf::PDFWidgetUtils::isDarkTheme())
-    {
-        pdf::PDFWidgetUtils::convertActionsForDarkTheme(actions, iconSize, qGuiApp->devicePixelRatio());
-    }
+    pdf::PDFWidgetUtils::convertActionsForDarkTheme(actions, mainToolbar->iconSize(), qGuiApp->devicePixelRatio());
 
     // Initialize pixmap cache size
     const int depth = 4; // 4 bytes (ARGB)
@@ -1520,7 +1530,7 @@ void MainWindow::loadSettings()
     QByteArray state = settings.value("windowState", QByteArray()).toByteArray();
     if (!state.isEmpty())
     {
-        restoreState(state);
+        restoreState(state, WINDOW_STATE_VERSION);
     }
     settings.endGroup();
 
@@ -1540,7 +1550,7 @@ void MainWindow::saveSettings()
     QSettings settings(QSettings::IniFormat, QSettings::UserScope, QCoreApplication::organizationName(), QCoreApplication::applicationName());
     settings.beginGroup("MainWindow");
     settings.setValue("geometry", saveGeometry());
-    settings.setValue("windowState", saveState());
+    settings.setValue("windowState", saveState(WINDOW_STATE_VERSION));
     settings.endGroup();
 
     settings.beginGroup("Settings");

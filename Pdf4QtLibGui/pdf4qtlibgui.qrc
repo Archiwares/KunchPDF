@@ -105,6 +105,16 @@
         <file>resources/sidebar-thumbnails.svg</file>
         <file>resources/sidebar-visibility.svg</file>
         <file>resources/sidebar-annotations.svg</file>
+        <file>resources/panel-left.svg</file>
+        <file>resources/more.svg</file>
+        <file>resources/document-pdf.svg</file>
+        <file>resources/sticky-comment.svg</file>
+        <file>resources/sticky-help.svg</file>
+        <file>resources/sticky-insert.svg</file>
+        <file>resources/sticky-key.svg</file>
+        <file>resources/sticky-new-paragraph.svg</file>
+        <file>resources/sticky-note.svg</file>
+        <file>resources/sticky-paragraph.svg</file>
         <file>resources/outline.svg</file>
         <file>resources/sidebar-favourites.svg</file>
         <file>resources/bookmark.svg</file>

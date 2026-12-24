@@ -47,6 +47,8 @@
 #include "pdfadvancedtools.h"
 #include "pdfwidgetutils.h"
 #include "pdfactioncombobox.h"
+#include "pdfmodernui.h"
+#include "pdfmoderntheme.h"
 
 #include <QPainter>
 #include <QFileDialog>
@@ -241,7 +243,9 @@ PDFEditorMainWindow::PDFEditorMainWindow(QWidget* parent) :
     m_pageNumberSpinBox->setObjectName("pageNumberSpinBox");
     m_pageNumberLabel = new QLabel(this);
     m_pageNumberLabel->setObjectName("pageNumberLabel");
-    m_pageNumberSpinBox->setFixedWidth(pdf::PDFWidgetUtils::scaleDPI_x(m_pageNumberSpinBox, 80));
+    m_pageNumberSpinBox->setFixedWidth(pdf::PDFWidgetUtils::scaleDPI_x(m_pageNumberSpinBox, 52));
+    m_pageNumberSpinBox->setButtonSymbols(QAbstractSpinBox::NoButtons);
+    m_pageNumberSpinBox->setToolTip(tr("Page"));
     m_pageNumberSpinBox->setAlignment(Qt::AlignCenter);
     connect(m_pageNumberSpinBox, &QSpinBox::editingFinished, this, &PDFEditorMainWindow::onPageNumberSpinboxEditingFinished);
 
@@ -250,53 +254,17 @@ PDFEditorMainWindow::PDFEditorMainWindow(QWidget* parent) :
         ui->menuStamp->addAction(action);
     }
 
-    // Page control
-    ui->mainToolBar->addSeparator();
-    ui->mainToolBar->addAction(ui->actionGoToDocumentStart);
-    ui->mainToolBar->addAction(ui->actionGoToPreviousPage);
-    ui->mainToolBar->addWidget(m_pageNumberSpinBox);
-    ui->mainToolBar->addWidget(m_pageNumberLabel);
-    ui->mainToolBar->addAction(ui->actionGoToNextPage);
-    ui->mainToolBar->addAction(ui->actionGoToDocumentEnd);
-
-    // Zoom
-    ui->mainToolBar->addSeparator();
-    ui->mainToolBar->addAction(ui->actionZoom_In);
-    ui->mainToolBar->addAction(ui->actionZoom_Out);
-
     m_pageZoomSpinBox = new QDoubleSpinBox(this);
     m_pageZoomSpinBox->setObjectName("pageZoomSpinBox");
     m_pageZoomSpinBox->setMinimum(pdf::PDFDrawWidgetProxy::getMinZoom() * 100);
     m_pageZoomSpinBox->setMaximum(pdf::PDFDrawWidgetProxy::getMaxZoom() * 100);
-    m_pageZoomSpinBox->setDecimals(2);
+    m_pageZoomSpinBox->setButtonSymbols(QAbstractSpinBox::NoButtons);
+    m_pageZoomSpinBox->setToolTip(tr("Zoom"));
+    m_pageZoomSpinBox->setDecimals(0);
     m_pageZoomSpinBox->setSuffix(tr("%"));
-    m_pageZoomSpinBox->setFixedWidth(pdf::PDFWidgetUtils::scaleDPI_x(m_pageNumberSpinBox, 80));
-    m_pageZoomSpinBox->setAlignment(Qt::AlignVCenter | Qt::AlignRight);
+    m_pageZoomSpinBox->setFixedWidth(pdf::PDFWidgetUtils::scaleDPI_x(m_pageZoomSpinBox, 60));
+    m_pageZoomSpinBox->setAlignment(Qt::AlignCenter);
     connect(m_pageZoomSpinBox, &QDoubleSpinBox::editingFinished, this, &PDFEditorMainWindow::onPageZoomSpinboxEditingFinished);
-    ui->mainToolBar->addWidget(m_pageZoomSpinBox);
-
-    // Fit page, width, height
-    ui->mainToolBar->addAction(ui->actionFitPage);
-    ui->mainToolBar->addAction(ui->actionFitWidth);
-    ui->mainToolBar->addAction(ui->actionFitHeight);
-    ui->mainToolBar->addSeparator();
-
-    // Tools
-    ui->mainToolBar->addAction(ui->actionSelectText);
-    ui->mainToolBar->addAction(ui->actionSelectTable);
-    ui->mainToolBar->addAction(ui->actionCreateTextHighlight);
-    ui->mainToolBar->addAction(ui->actionCreateTextUnderline);
-    ui->mainToolBar->addAction(ui->actionCreateTextStrikeout);
-    ui->mainToolBar->addAction(ui->actionCreateTextSquiggly);
-    ui->mainToolBar->addAction(ui->actionMagnifier);
-    ui->mainToolBar->addAction(ui->actionScreenshot);
-    ui->mainToolBar->addAction(ui->actionExtractImage);
-    ui->mainToolBar->addSeparator();
-
-    // Special tools
-    QToolButton* insertStickyNoteButton = m_actionManager->createToolButtonForActionGroup(PDFActionManager::CreateStickyNoteGroup, ui->mainToolBar);
-    ui->mainToolBar->addWidget(insertStickyNoteButton);
-    ui->mainToolBar->addSeparator();
 
     m_programController->initialize(PDFProgramController::AllFeatures, this, this, m_actionManager, m_progress);
     setCentralWidget(m_programController->getPdfWidget());
@@ -307,6 +275,7 @@ PDFEditorMainWindow::PDFEditorMainWindow(QWidget* parent) :
     m_sidebarDockWidget->setObjectName("SidebarDockWidget");
     m_sidebarDockWidget->setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
     m_sidebarDockWidget->setWidget(m_sidebarWidget);
+    m_sidebarDockWidget->setTitleBarWidget(new QWidget(m_sidebarDockWidget));
     addDockWidget(Qt::LeftDockWidgetArea, m_sidebarDockWidget);
     m_sidebarDockWidget->hide();
     connect(m_sidebarWidget, &PDFSidebarWidget::actionTriggered, m_programController, &PDFProgramController::onActionTriggered);
@@ -345,12 +314,35 @@ PDFEditorMainWindow::PDFEditorMainWindow(QWidget* parent) :
     m_sidebarDockWidget->toggleViewAction()->setObjectName("actionSidebar");
     m_actionManager->addAdditionalAction(m_sidebarDockWidget->toggleViewAction());
 
+    // Main toolbar
+    QAction* sidebarAction = m_sidebarDockWidget->toggleViewAction();
+    sidebarAction->setIcon(QIcon(":/resources/panel-left.svg"));
+
+    PDFMainToolBarBuilder* toolBarBuilder = new PDFMainToolBarBuilder(ui->mainToolBar);
+    toolBarBuilder->addActions({ sidebarAction, nullptr,
+                                 ui->actionOpen, ui->actionSave, ui->actionPrint, nullptr,
+                                 ui->actionUndo, ui->actionRedo, nullptr,
+                                 ui->actionGoToPreviousPage });
+    ui->mainToolBar->addWidget(m_pageNumberSpinBox);
+    ui->mainToolBar->addWidget(m_pageNumberLabel);
+    toolBarBuilder->addActions({ ui->actionGoToNextPage, nullptr, ui->actionZoom_Out });
+    ui->mainToolBar->addWidget(m_pageZoomSpinBox);
+    toolBarBuilder->addActions({ ui->actionZoom_In });
+    toolBarBuilder->addActionGroup({ ui->actionFitPage, ui->actionFitWidth, ui->actionFitHeight }, tr("Fit"));
+    toolBarBuilder->addActions({ nullptr });
+    toolBarBuilder->addActionGroup({ ui->actionSelectText, ui->actionSelectTable, nullptr, ui->actionMagnifier, ui->actionScreenshot, ui->actionExtractImage }, tr("Select"));
+    toolBarBuilder->addActionGroup({ ui->actionCreateTextHighlight, ui->actionCreateTextUnderline, ui->actionCreateTextStrikeout, ui->actionCreateTextSquiggly }, tr("Highlight"));
+    toolBarBuilder->addActionGroup(m_actionManager->getActionGroup(PDFActionManager::CreateStickyNoteGroup)->actions(), tr("Comment"));
+    addPluginToolButtons(toolBarBuilder);
+
+    m_welcomeWidget = new PDFWelcomeWidget(tr("Open a PDF to read, edit, comment or sign it"), ui->actionOpen, m_programController->getRecentFileManager(), m_programController->getPdfWidget());
+
     connect(m_progress, &pdf::PDFProgress::progressStarted, this, &PDFEditorMainWindow::onProgressStarted);
     connect(m_progress, &pdf::PDFProgress::progressStep, this, &PDFEditorMainWindow::onProgressStep);
     connect(m_progress, &pdf::PDFProgress::progressFinished, this, &PDFEditorMainWindow::onProgressFinished);
 
     PDFActionComboBox* actionComboBox = new PDFActionComboBox(this);
-    menuBar()->setCornerWidget(actionComboBox);
+    setMenuBarSearchBox(menuBar(), actionComboBox);
 
     m_programController->finishInitialization();
     updateDeveloperMenu();
@@ -421,7 +413,12 @@ void PDFEditorMainWindow::onPageZoomSpinboxEditingFinished()
         m_programController->getPdfWidget()->setFocus();
     }
 
-    m_programController->getPdfWidget()->getDrawWidgetProxy()->zoom(m_pageZoomSpinBox->value() / 100.0);
+    // Box displays rounded zoom, do not change the zoom, if user did not change the value
+    pdf::PDFDrawWidgetProxy* proxy = m_programController->getPdfWidget()->getDrawWidgetProxy();
+    if (qRound(proxy->getZoom() * 100.0) != qRound(m_pageZoomSpinBox->value()))
+    {
+        proxy->zoom(m_pageZoomSpinBox->value() / 100.0);
+    }
 }
 
 void PDFEditorMainWindow::onProgressStarted(pdf::ProgressStartupInfo info)
@@ -515,6 +512,70 @@ QMenu* PDFEditorMainWindow::addToolMenu(QString name, pdf::PDFPlugin::PluginMenu
     return parentMenu->addMenu(name);
 }
 
+void PDFEditorMainWindow::addPluginTool(const QString& pluginName, QMenu* menu, const std::vector<QAction*>& toolbarActions)
+{
+    // Buttons are created, when tools of all plugins are known
+    m_pluginTools.push_back(PluginTool{ pluginName, menu, toolbarActions });
+}
+
+void PDFEditorMainWindow::addPluginToolButtons(PDFMainToolBarBuilder* toolBarBuilder)
+{
+    auto takePluginTool = [this](const QString& pluginName) -> std::optional<PluginTool>
+    {
+        auto it = std::find_if(m_pluginTools.begin(), m_pluginTools.end(), [&pluginName](const PluginTool& tool) { return tool.pluginName == pluginName; });
+        if (it == m_pluginTools.end())
+        {
+            return std::nullopt;
+        }
+
+        PluginTool tool = std::move(*it);
+        m_pluginTools.erase(it);
+        return tool;
+    };
+
+    if (m_pluginTools.empty())
+    {
+        return;
+    }
+
+    toolBarBuilder->addActions({ nullptr });
+
+    if (std::optional<PluginTool> tool = takePluginTool("Editor"))
+    {
+        if (!tool->toolbarActions.empty())
+        {
+            toolBarBuilder->addLabeledAction(tool->toolbarActions.front(), tr("Edit"), tool->menu);
+        }
+    }
+
+    if (std::optional<PluginTool> tool = takePluginTool("Dimensions"))
+    {
+        toolBarBuilder->addLabeledMenu(tool->menu, QIcon(":/pdfplugins/dimensiontool/linear.svg"), tr("Measure"), tr("Measure distances, angles and areas"));
+    }
+
+    if (std::optional<PluginTool> tool = takePluginTool("Redact"))
+    {
+        toolBarBuilder->addLabeledMenu(tool->menu, QIcon(":/pdfplugins/redactplugin/redact-text.svg"), tr("Redact"), tr("Remove confidential content permanently"));
+    }
+
+    if (std::optional<PluginTool> tool = takePluginTool("Signature"))
+    {
+        toolBarBuilder->addLabeledMenu(tool->menu, QIcon(":/pdfplugins/signatureplugin/activate.svg"), tr("Sign"), tr("Sign the document"));
+    }
+
+    // Remaining plugins share a single button
+    if (!m_pluginTools.empty())
+    {
+        QMenu* menu = new QMenu(this);
+        for (const PluginTool& tool : m_pluginTools)
+        {
+            menu->addMenu(tool.menu);
+        }
+        toolBarBuilder->addLabeledMenu(menu, QIcon(":/resources/more.svg"), tr("More"), tr("More tools"));
+        m_pluginTools.clear();
+    }
+}
+
 void PDFEditorMainWindow::setStatusBarMessage(QString message, int time)
 {
     statusBar()->showMessage(message, time);
@@ -522,6 +583,11 @@ void PDFEditorMainWindow::setStatusBarMessage(QString message, int time)
 
 void PDFEditorMainWindow::setDocument(const pdf::PDFModifiedDocument& document)
 {
+    if (m_welcomeWidget)
+    {
+        m_welcomeWidget->setVisible(!document);
+    }
+
     if (m_sidebarWidget)
     {
         m_sidebarWidget->setDocument(document, *m_programController->getSignatures());
@@ -553,7 +619,7 @@ void PDFEditorMainWindow::setDocument(const pdf::PDFModifiedDocument& document)
 
 void PDFEditorMainWindow::adjustToolbar(QToolBar* toolbar)
 {
-    QSize iconSize = pdf::PDFWidgetUtils::scaleDPI(this, QSize(24, 24));
+    QSize iconSize = pdf::PDFWidgetUtils::scaleDPI(this, QSize(20, 20));
     toolbar->setIconSize(iconSize);
 }
 
