@@ -23,6 +23,7 @@
 #include "pdfpagecontenteditorstylesettings.h"
 #include "ui_pdfpagecontenteditorstylesettings.h"
 
+#include "pdfmoderntheme.h"
 #include "pdfwidgetutils.h"
 #include "pdfpagecontentelements.h"
 #include "pdfpagecontenteditorediteditemsettings.h"
@@ -375,15 +376,7 @@ bool PDFPageContentEditorStyleSettings::showEditElementStyleDialog(QWidget* pare
 
 QIcon PDFPageContentEditorStyleSettings::getIconForColor(QColor color) const
 {
-    QIcon icon;
-
-    QSize iconSize = PDFWidgetUtils::scaleDPI(this, QSize(16, 16));
-
-    QPixmap pixmap(iconSize.width(), iconSize.height());
-    pixmap.fill(color);
-    icon.addPixmap(pixmap);
-
-    return icon;
+    return PDFModernTheme::createColorIcon(color, PDFWidgetUtils::scaleDPI(this, QSize(16, 16)), this);
 }
 
 void PDFPageContentEditorStyleSettings::setColorToComboBox(QComboBox* comboBox, QColor color)

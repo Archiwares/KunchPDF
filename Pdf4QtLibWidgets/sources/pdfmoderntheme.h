@@ -25,6 +25,7 @@
 
 #include "pdfwidgetsglobal.h"
 
+#include <QSize>
 #include <QIcon>
 #include <QColor>
 
@@ -74,6 +75,17 @@ public:
     /// monochromatic dark icons are changed, colored icons are returned as they are.
     /// Function can be called repeatedly on the same icon.
     static QIcon getThemedIcon(const QIcon& icon);
+
+    /// Returns sample of the color, which is used as an icon of buttons and list
+    /// items. The sample has an outline, so it is visible also when its color is
+    /// similar to the background (black in the dark theme, white in the light one).
+    /// \param color Color of the sample
+    /// \param size Size of the icon in device independent pixels
+    /// \param widget Widget, on which the icon is displayed
+    static QIcon createColorIcon(const QColor& color, QSize size, const QWidget* widget);
+
+    /// Returns color of the outline of the color samples
+    static QColor getColorSampleOutline();
 
     /// Sets themed icons to all buttons, actions and list items of the widget
     /// and its children.

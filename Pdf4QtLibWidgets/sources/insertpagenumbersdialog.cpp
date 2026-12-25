@@ -24,12 +24,12 @@
 #include "ui_insertpagenumbersdialog.h"
 
 #include "pdfpagerangewidget.h"
+#include "pdfmoderntheme.h"
 #include "pdfwidgetutils.h"
 #include "pdfdbgheap.h"
 
 #include <QColorDialog>
 #include <QMessageBox>
-#include <QPixmap>
 
 namespace pdf
 {
@@ -156,10 +156,8 @@ void InsertPageNumbersDialog::setColor(QColor color)
 
     m_color = color;
 
-    QSize iconSize = pdf::PDFWidgetUtils::scaleDPI(this, QSize(16, 16));
-    QPixmap pixmap(iconSize.width(), iconSize.height());
-    pixmap.fill(m_color);
-    ui->selectColorButton->setIcon(QIcon(pixmap));
+    const QSize iconSize = pdf::PDFWidgetUtils::scaleDPI(this, QSize(16, 16));
+    ui->selectColorButton->setIcon(PDFModernTheme::createColorIcon(m_color, iconSize, this));
 }
 
 }   // namespace pdf

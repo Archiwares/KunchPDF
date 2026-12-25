@@ -401,6 +401,12 @@
        <property name="accessibleName">
         <string>Settings and review</string>
        </property>
+       <property name="elideMode">
+        <enum>Qt::ElideNone</enum>
+       </property>
+       <property name="usesScrollButtons">
+        <bool>false</bool>
+       </property>
        <property name="currentIndex">
         <number>0</number>
        </property>
@@ -1717,6 +1723,9 @@
        </widget>
        <widget class="QWidget" name="findReplaceTab">
         <attribute name="title">
+         <string>Replace</string>
+        </attribute>
+        <attribute name="toolTip">
          <string>Find and replace</string>
         </attribute>
         <layout class="QVBoxLayout" name="findReplaceTabOuterLayout">

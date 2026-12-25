@@ -204,7 +204,7 @@ PDFOCRDocumentDialog::PDFOCRDocumentDialog(const Context& context, QWidget* pare
         }
         if (!ui->mainSplitter->restoreState(settings.value(QStringLiteral("mainSplitter")).toByteArray()))
         {
-            ui->mainSplitter->setSizes({ width() * 20 / 100, width() * 48 / 100, width() * 32 / 100 });
+            ui->mainSplitter->setSizes({ width() * 19 / 100, width() * 43 / 100, width() * 38 / 100 });
         }
         settings.endGroup();
     }

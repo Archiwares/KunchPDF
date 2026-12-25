@@ -25,6 +25,7 @@
 
 #include "pdfpagecontentelements.h"
 #include "pdfpagecontenteditorprocessor.h"
+#include "pdfmoderntheme.h"
 #include "pdfwidgetutils.h"
 #include "pdfpainterutils.h"
 
@@ -74,15 +75,7 @@ PDFPageContentEditorEditedItemSettings::PDFPageContentEditorEditedItemSettings(Q
 
 QIcon PDFPageContentEditorEditedItemSettings::getIconForColor(QColor color) const
 {
-    QIcon icon;
-
-    QSize iconSize = PDFWidgetUtils::scaleDPI(this, QSize(16, 16));
-
-    QPixmap pixmap(iconSize.width(), iconSize.height());
-    pixmap.fill(color);
-    icon.addPixmap(pixmap);
-
-    return icon;
+    return PDFModernTheme::createColorIcon(color, PDFWidgetUtils::scaleDPI(this, QSize(16, 16)), this);
 }
 
 PDFPageContentEditorEditedItemSettings::~PDFPageContentEditorEditedItemSettings()

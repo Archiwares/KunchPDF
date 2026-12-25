@@ -535,6 +535,34 @@ QIcon PDFModernTheme::getThemedIcon(const QIcon& icon)
     return themedIcon;
 }
 
+QIcon PDFModernTheme::createColorIcon(const QColor& color, QSize size, const QWidget* widget)
+{
+    const qreal devicePixelRatio = widget ? widget->devicePixelRatioF() : qApp->devicePixelRatio();
+
+    QPixmap pixmap((QSizeF(size) * devicePixelRatio).toSize());
+    pixmap.setDevicePixelRatio(devicePixelRatio);
+    pixmap.fill(Qt::transparent);
+
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(QPen(getColorSampleOutline(), 1.0));
+    painter.setBrush(color.isValid() ? QBrush(color) : QBrush(Qt::black));
+    painter.drawRoundedRect(QRectF(QPointF(0.0, 0.0), QSizeF(size)).adjusted(0.5, 0.5, -0.5, -0.5), 2.0, 2.0);
+    painter.end();
+
+    // The sample must keep its color
+    QIcon icon(pixmap);
+    PDFModernThemeHelper::getThemeData().knownIcons[icon.cacheKey()] = false;
+    return icon;
+}
+
+QColor PDFModernTheme::getColorSampleOutline()
+{
+    QColor color = getColor(Color::Text);
+    color.setAlpha(120);
+    return color;
+}
+
 void PDFModernTheme::updateIcons(QWidget* widget)
 {
     auto updateIcon = [](auto* object)

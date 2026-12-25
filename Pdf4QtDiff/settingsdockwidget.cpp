@@ -24,6 +24,7 @@
 #include "ui_settingsdockwidget.h"
 
 #include "pdfutils.h"
+#include "pdfmoderntheme.h"
 #include "pdfwidgetutils.h"
 
 #include <QSignalBlocker>
@@ -191,15 +192,7 @@ void SettingsDockWidget::resetOverlay()
 
 QIcon SettingsDockWidget::getIconForColor(QColor color) const
 {
-    QIcon icon;
-
-    QSize iconSize = pdf::PDFWidgetUtils::scaleDPI(this, QSize(16, 16));
-
-    QPixmap pixmap(iconSize.width(), iconSize.height());
-    pixmap.fill(color);
-    icon.addPixmap(pixmap);
-
-    return icon;
+    return pdf::PDFModernTheme::createColorIcon(color, pdf::PDFWidgetUtils::scaleDPI(this, QSize(16, 16)), this);
 }
 
 void SettingsDockWidget::onEditColorChanged()

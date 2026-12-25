@@ -25,6 +25,7 @@
 
 #include "pdfcms.h"
 #include "pdfrenderer.h"
+#include "pdfmoderntheme.h"
 #include "pdfwidgetutils.h"
 #include "pdfdrawspacecontroller.h"
 
@@ -155,9 +156,7 @@ void OutputPreviewDialog::updateInks()
 
         if (colorInfo.color.isValid())
         {
-            QPixmap icon(iconSize);
-            icon.fill(colorInfo.color);
-            item->setIcon(0, QIcon(icon));
+            item->setIcon(0, pdf::PDFModernTheme::createColorIcon(colorInfo.color, iconSize, ui->inksTreeWidget));
         }
 
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
@@ -197,10 +196,7 @@ void OutputPreviewDialog::updatePaperColorWidgets()
 
 void OutputPreviewDialog::updateAlarmColorButtonIcon()
 {
-    QSize iconSize = ui->alarmColorButton->iconSize();
-    QPixmap pixmap(iconSize);
-    pixmap.fill(m_outputPreviewWidget->getAlarmColor());
-    ui->alarmColorButton->setIcon(QIcon(pixmap));
+    ui->alarmColorButton->setIcon(pdf::PDFModernTheme::createColorIcon(m_outputPreviewWidget->getAlarmColor(), ui->alarmColorButton->iconSize(), ui->alarmColorButton));
 }
 
 void OutputPreviewDialog::onPaperColorChanged()

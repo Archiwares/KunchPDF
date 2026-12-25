@@ -240,9 +240,10 @@ void OutputPreviewWidget::paintEvent(QPaintEvent* event)
                         cellRect.setLeft(ellipseRect.right() + itemHorizontalMargin);
 
                         painter.save();
-                        painter.setPen(Qt::NoPen);
+                        painter.setRenderHint(QPainter::Antialiasing);
+                        painter.setPen(QPen(pdf::PDFModernTheme::getColorSampleOutline(), 1.0));
                         painter.setBrush(QBrush(infoBoxItem.color));
-                        painter.drawEllipse(ellipseRect);
+                        painter.drawEllipse(QRectF(ellipseRect).adjusted(0.5, 0.5, -0.5, -0.5));
                         painter.restore();
                     }
 
@@ -258,6 +259,11 @@ void OutputPreviewWidget::paintEvent(QPaintEvent* event)
                     cellRect.setWidth(cellRect.width() / 4);
                     cellRect.moveCenter(center);
                     painter.fillRect(cellRect, infoBoxItem.color);
+                    painter.save();
+                    painter.setPen(QPen(pdf::PDFModernTheme::getColorSampleOutline(), 1.0));
+                    painter.setBrush(Qt::NoBrush);
+                    painter.drawRect(cellRect.adjusted(0, 0, -1, -1));
+                    painter.restore();
                     break;
                 }
 

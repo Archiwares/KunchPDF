@@ -24,6 +24,7 @@
 #include "pdfobjecteditorwidget_impl.h"
 #include "pdfdocumentbuilder.h"
 #include "pdfencoding.h"
+#include "pdfmoderntheme.h"
 #include "pdfwidgetutils.h"
 
 #include <QTabWidget>
@@ -1100,15 +1101,7 @@ void PDFObjectEditorMappedColorAdapter::update()
 
 QIcon PDFObjectEditorMappedColorAdapter::getIconForColor(QColor color) const
 {
-    QIcon icon;
-
-    QSize iconSize = PDFWidgetUtils::scaleDPI(m_comboBox, QSize(16, 16));
-
-    QPixmap pixmap(iconSize.width(), iconSize.height());
-    pixmap.fill(color);
-    icon.addPixmap(pixmap);
-
-    return icon;
+    return PDFModernTheme::createColorIcon(color, PDFWidgetUtils::scaleDPI(m_comboBox, QSize(16, 16)), m_comboBox);
 }
 
 PDFEditObjectDialog::PDFEditObjectDialog(EditObjectType type, QWidget* parent) :
