@@ -546,7 +546,7 @@ void PDFUpdateNotice::paintEvent(QPaintEvent* event)
     for (int i = SHADOW_SIZE; i > 0; --i)
     {
         const qreal strength = 1.0 - qreal(i) / qreal(SHADOW_SIZE + 1);
-        painter.setBrush(QColor::fromRgbF(0.0f, 0.0f, 0.0f, float(0.035 * strength)));
+        painter.setBrush(QColor::fromRgbF(0.0f, 0.0f, 0.0f, float(0.02 * strength)));
         painter.drawRoundedRect(cardRect.adjusted(-i, -i + 4, i, i).intersected(QRectF(rect())), radius + i, radius + i);
     }
 
@@ -563,7 +563,7 @@ void PDFUpdateNotice::paintEvent(QPaintEvent* event)
 
     const bool isAccented = m_state == State::Update || m_state == State::UpToDate;
     painter.setPen(Qt::NoPen);
-    painter.setBrush(Theme::getColor(isAccented ? Theme::Color::Accent : Theme::Color::Button));
+    painter.setBrush(Theme::getColor(isAccented ? Theme::Color::Accent : Theme::Color::Hover));
     painter.drawEllipse(badgeRect);
 
     painter.translate(badgeRect.center());
