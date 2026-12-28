@@ -1138,6 +1138,20 @@ li.checked::marker { content: &quot;\2612&quot;; }
                 </property>
                </widget>
               </item>
+              <item row="14" column="0">
+               <widget class="QLabel" name="checkForUpdatesLabel">
+                <property name="text">
+                 <string>Check for updates when the application starts</string>
+                </property>
+               </widget>
+              </item>
+              <item row="14" column="1">
+               <widget class="QCheckBox" name="checkForUpdatesCheckBox">
+                <property name="text">
+                 <string>Enable</string>
+                </property>
+               </widget>
+              </item>
               <item row="13" column="0">
                <widget class="QLabel" name="smoothMiddleMouseScrollingLabel">
                 <property name="text">

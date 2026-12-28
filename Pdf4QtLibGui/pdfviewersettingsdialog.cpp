@@ -407,6 +407,7 @@ void PDFViewerSettingsDialog::loadData()
     ui->maximumUndoStepsEdit->setValue(m_settings.m_maximumUndoSteps);
     ui->maximumRedoStepsEdit->setValue(m_settings.m_maximumRedoSteps);
     ui->developerModeCheckBox->setChecked(m_settings.m_allowDeveloperMode);
+    ui->checkForUpdatesCheckBox->setChecked(m_settings.m_checkForUpdates);
     ui->logicalPixelZoomCheckBox->setChecked(m_settings.m_features.testFlag(pdf::PDFRenderer::LogicalSizeZooming));
     ui->colorSchemeCombo->setCurrentIndex(ui->colorSchemeCombo->findData(static_cast<int>(m_settings.m_colorScheme)));
     ui->sidebarButtonIconSizeComboBox->setCurrentIndex(ui->sidebarButtonIconSizeComboBox->findData(static_cast<int>(m_settings.m_sidebarButtonIconSize)));
@@ -637,6 +638,10 @@ void PDFViewerSettingsDialog::saveData()
     else if (sender == ui->developerModeCheckBox)
     {
         m_settings.m_allowDeveloperMode = ui->developerModeCheckBox->isChecked();
+    }
+    else if (sender == ui->checkForUpdatesCheckBox)
+    {
+        m_settings.m_checkForUpdates = ui->checkForUpdatesCheckBox->isChecked();
     }
     else if (sender == ui->compiledPageCacheSizeEdit)
     {

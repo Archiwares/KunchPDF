@@ -35,6 +35,7 @@
 
 #include "pdfviewersettings.h"
 #include "pdfundoredomanager.h"
+#include "pdfupdatechecker.h"
 #include "pdfrendertoimagesdialog.h"
 #include "pdfoptimizedocumentdialog.h"
 #include "pdfoptimizeimagesdialog.h"
@@ -66,6 +67,7 @@
 #include <QPrinter>
 #include <QPrintDialog>
 #include <QMessageBox>
+#include <QTimer>
 #include <QDesktopServices>
 #include <QApplication>
 #include <QFileDialog>
@@ -426,7 +428,9 @@ PDFProgramController::PDFProgramController(QObject* parent) :
     m_progress(nullptr),
     m_loadAllPlugins(false),
     m_isFullscreenMode(false),
-    m_fullscreenWidget(nullptr)
+    m_fullscreenWidget(nullptr),
+    m_updateChecker(nullptr),
+    m_updateNotice(nullptr)
 {
     connect(&m_fileWatcher, &QFileSystemWatcher::fileChanged, this, &PDFProgramController::onFileChanged);
 }
@@ -673,6 +677,10 @@ void PDFProgramController::initialize(Features features,
     {
         connect(action, &QAction::triggered, this, &PDFProgramController::onActionBecomeSponsor);
     }
+    if (QAction* action = m_actionManager->getAction(PDFActionManager::CheckForUpdates))
+    {
+        connect(action, &QAction::triggered, this, &PDFProgramController::onActionCheckForUpdates);
+    }
     if (QAction* action = m_actionManager->getAction(PDFActionManager::AutomaticDocumentRefresh))
     {
         connect(action, &QAction::triggered, this, &PDFProgramController::onActionAutomaticDocumentRefresh);
@@ -800,6 +808,45 @@ void PDFProgramController::finishInitialization()
     m_mainWindowInterface->updateUI(true);
     onViewerSettingsChanged();
     updateActionsAvailability();
+    initializeUpdateChecker();
+}
+
+void PDFProgramController::initializeUpdateChecker()
+{
+    m_updateChecker = new PDFUpdateChecker(this);
+    m_updateNotice = new PDFUpdateNotice(m_mainWindow);
+
+    connect(m_updateChecker, &PDFUpdateChecker::updateAvailable, m_updateNotice, &PDFUpdateNotice::showUpdate);
+    connect(m_updateChecker, &PDFUpdateChecker::upToDate, m_updateNotice, &PDFUpdateNotice::showUpToDate);
+    connect(m_updateChecker, &PDFUpdateChecker::failed, m_updateNotice, &PDFUpdateNotice::showFailed);
+    connect(m_updateNotice, &PDFUpdateNotice::retryRequested, this, &PDFProgramController::onActionCheckForUpdates);
+    connect(m_updateNotice, &PDFUpdateNotice::postponeRequested, this, [this](const PDFUpdateInfo& info)
+    {
+        constexpr int NOT_NOW_DAYS = 3;
+        m_updateChecker->postpone(info, NOT_NOW_DAYS);
+    });
+    connect(m_updateNotice, &PDFUpdateNotice::downloadRequested, this, [this](const PDFUpdateInfo& info)
+    {
+        if (QDesktopServices::openUrl(info.getDownloadUrl()))
+        {
+            constexpr int DOWNLOADED_DAYS = 1;
+            m_updateChecker->postpone(info, DOWNLOADED_DAYS);
+        }
+        else
+        {
+            QMessageBox::warning(m_mainWindow, QApplication::applicationDisplayName(), tr("The browser could not be opened. You can get the new version at this address: %1").arg(info.pageUrl.toString()));
+        }
+    });
+
+    // Do not slow down the start of the application
+    constexpr int START_DELAY_MILLISECONDS = 3000;
+    QTimer::singleShot(START_DELAY_MILLISECONDS, this, [this]()
+    {
+        if (m_settings->getSettings().m_checkForUpdates)
+        {
+            m_updateChecker->checkAutomatically();
+        }
+    });
 }
 
 void PDFProgramController::performPrint()
@@ -2078,6 +2125,7 @@ void PDFProgramController::updateActionsAvailability()
     m_actionManager->setEnabled(PDFActionManager::Quit, !isBusy);
     m_actionManager->setEnabled(PDFActionManager::Options, !isBusy);
     m_actionManager->setEnabled(PDFActionManager::ResetToFactorySettings, !isBusy);
+    m_actionManager->setEnabled(PDFActionManager::CheckForUpdates, !isBusy);
     m_actionManager->setEnabled(PDFActionManager::About, !isBusy);
     m_actionManager->setEnabled(PDFActionManager::FitPage, hasValidDocument);
     m_actionManager->setEnabled(PDFActionManager::FitWidth, hasValidDocument);
@@ -2910,6 +2958,12 @@ void PDFProgramController::onActionGetSource()
 void PDFProgramController::onActionBecomeSponsor()
 {
     QDesktopServices::openUrl(QUrl("https://github.com/sponsors/JakubMelka"));
+}
+
+void PDFProgramController::onActionCheckForUpdates()
+{
+    m_updateNotice->showChecking();
+    m_updateChecker->checkNow();
 }
 
 void PDFProgramController::onActionAutomaticDocumentRefresh()

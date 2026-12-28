@@ -1,8 +1,8 @@
 IDI_ICON1               ICON    DISCARDABLE     "app-icon.ico"
 
 1 VERSIONINFO
-FILEVERSION 1,7,2,0
-PRODUCTVERSION 1,7,2,0
+FILEVERSION 1,8,0,0
+PRODUCTVERSION 1,8,0,0
 FILEFLAGSMASK 0x3fL
 FILEFLAGS 0x0L
 FILEOS 0x40004L
@@ -15,12 +15,12 @@ BEGIN
         BEGIN
             VALUE "CompanyName", "Kunch PDF"
             VALUE "FileDescription", "Kunch PDF Viewer"
-            VALUE "FileVersion", "1.7.2.0"
+            VALUE "FileVersion", "1.8.0.0"
             VALUE "InternalName", "Pdf4QtViewer"
             VALUE "LegalCopyright", "Based on PDF4QT, (c) 2018-2026 Jakub Melka and Contributors, MIT License"
             VALUE "OriginalFilename", "Pdf4QtViewer.exe"
             VALUE "ProductName", "Kunch PDF"
-            VALUE "ProductVersion", "1.7.2.0"
+            VALUE "ProductVersion", "1.8.0.0"
         END
     END
     BLOCK "VarFileInfo"

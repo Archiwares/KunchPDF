@@ -102,6 +102,7 @@ public:
         bool m_allowLaunchApplications;
         bool m_allowLaunchURI;
         bool m_allowDeveloperMode;
+        bool m_checkForUpdates;
         pdf::PDFExecutionPolicy::Strategy m_multithreadingStrategy;
 
         // Cache settings

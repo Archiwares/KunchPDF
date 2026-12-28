@@ -61,6 +61,8 @@ class PDFRecentFileManager;
 class PDFTextToSpeech;
 class PDFActionComboBox;
 class PDFFullscreenWidget;
+class PDFUpdateChecker;
+class PDFUpdateNotice;
 
 class IMainWindow
 {
@@ -115,6 +117,7 @@ public:
         CertificateManager,
         GetSource,
         BecomeSponsor,
+        CheckForUpdates,
         About,
         SendByMail,
         RenderToImages,
@@ -364,6 +367,7 @@ private:
     void initializeToolManager();
     void initializeAnnotationManager();
     void initializeFormManager();
+    void initializeUpdateChecker();
     void initializeBookmarkManager();
 
     void onActionGoToDocumentStartTriggered();
@@ -409,6 +413,7 @@ private:
     void onActionCloseTriggered();
     void onActionGetSource();
     void onActionBecomeSponsor();
+    void onActionCheckForUpdates();
     void onActionAutomaticDocumentRefresh();
     void onActionBookmarkPage();
     void onActionBookmarkGoToNext();
@@ -504,6 +509,8 @@ private:
     std::vector<std::pair<pdf::PDFPluginInfo, pdf::PDFPlugin*>> m_loadedPlugins;
     bool m_isFullscreenMode;
     PDFFullscreenWidget* m_fullscreenWidget;
+    PDFUpdateChecker* m_updateChecker;
+    PDFUpdateNotice* m_updateNotice;
 };
 
 }   // namespace pdfviewer

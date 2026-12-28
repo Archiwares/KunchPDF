@@ -101,6 +101,8 @@ add_library(Pdf4QtLibGui SHARED
     pdfactioncombobox.cpp
     pdffullscreenwidget.h
     pdffullscreenwidget.cpp
+    pdfupdatechecker.h
+    pdfupdatechecker.cpp
 )
 
 add_compile_definitions(QT_INSTALL_DIRECTORY="${QT6_INSTALL_PREFIX}")
@@ -112,7 +114,7 @@ GENERATE_EXPORT_HEADER(Pdf4QtLibGui
                        PDF4QTLIBGUILIBSHARED_EXPORT
                        EXPORT_FILE_NAME "${CMAKE_BINARY_DIR}/${INSTALL_INCLUDEDIR}/pdf4qtlibgui_export.h")
 
-target_link_libraries(Pdf4QtLibGui PRIVATE Pdf4QtLibCore Pdf4QtLibWidgets Qt6::Core Qt6::Gui Qt6::Widgets Qt6::PrintSupport Qt6::TextToSpeech Qt6::Xml Qt6::Svg)
+target_link_libraries(Pdf4QtLibGui PRIVATE Pdf4QtLibCore Pdf4QtLibWidgets Qt6::Core Qt6::Gui Qt6::Widgets Qt6::PrintSupport Qt6::TextToSpeech Qt6::Xml Qt6::Svg Qt6::Network)
 # OCR engine adapter is optional; without it, the OCR dialog works with saved projects only
 if(PDF4QT_ENABLE_OCR)
     target_link_libraries(Pdf4QtLibGui PRIVATE Pdf4QtOcrTesseract)

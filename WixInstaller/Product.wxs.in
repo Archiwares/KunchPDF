@@ -8,6 +8,14 @@
     <Package Id="*" InstallerVersion="200" Compressed="yes" InstallScope="perMachine" Manufacturer="Kunch PDF" Keywords="pdf,editor,viewer" />
 
     <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Kunch PDF is already installed." />
+
+    <!-- An update is installed into the folder of the previous version. The folder given
+         on the command line or selected in the dialog has the priority. -->
+    <Property Id="PREVIOUSINSTALLFOLDER">
+      <RegistrySearch Id="PreviousInstallFolderSearch" Root="HKLM" Key="Software\Kunch PDF\Kunch PDF" Name="InstallFolder" Type="raw" />
+    </Property>
+    <Property Id="INSTALLFOLDER" Secure="yes" />
+    <SetProperty Id="INSTALLFOLDER" Value="[PREVIOUSINSTALLFOLDER]" After="AppSearch" Sequence="both">PREVIOUSINSTALLFOLDER AND NOT INSTALLFOLDER</SetProperty>
     <MediaTemplate EmbedCab="yes" />
 
     <WixVariable Id="WixUILicenseRtf" Value="explic.rtf" />
@@ -51,6 +59,7 @@
           <Component Id="ProgramMenuDir" Guid="{E5BF1BA2-7CD1-510F-AF9D-BEA13735E48A}">
             <RemoveFolder Id="ProgramMenuDir" On="uninstall" />
             <RegistryValue Root="HKMU" Key="Software\[Manufacturer]\[ProductName]" Type="string" Value="" KeyPath="yes" />
+            <RegistryValue Root="HKMU" Key="Software\[Manufacturer]\[ProductName]" Name="InstallFolder" Type="string" Value="[INSTALLFOLDER]" />
           </Component>
         </Directory>
       </Directory>

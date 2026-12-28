@@ -145,6 +145,7 @@
     </property>
     <addaction name="actionGetSource"/>
     <addaction name="actionBecomeASponsor"/>
+    <addaction name="actionCheckForUpdates"/>
     <addaction name="actionAbout"/>
    </widget>
    <addaction name="menuFile"/>
@@ -668,6 +669,18 @@
    </property>
    <property name="statusTip">
     <string>Automatically reloads the document if a change made by an external program is detected.</string>
+   </property>
+  </action>
+  <action name="actionCheckForUpdates">
+   <property name="icon">
+    <iconset resource="pdf4qtlibgui.qrc">
+     <normaloff>:/resources/synchronize.svg</normaloff>:/resources/synchronize.svg</iconset>
+   </property>
+   <property name="text">
+    <string>Check for &amp;Updates...</string>
+   </property>
+   <property name="toolTip">
+    <string>Check for Updates</string>
    </property>
   </action>
   <action name="actionBecomeASponsor">

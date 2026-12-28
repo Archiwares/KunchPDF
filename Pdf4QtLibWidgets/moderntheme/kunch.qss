@@ -81,6 +81,14 @@ QPushButton#welcomeOpenButton:hover { background: @accentHover@; }
 QPushButton#welcomeOpenButton:disabled { background: @button@; color: @disabled@; }
 QPushButton#welcomeSecondaryButton { background: @button@; color: @text@; border: 1px solid @stroke@; border-radius: 6px; padding: 8px 20px; font-size: 13px; min-width: 150px; }
 QPushButton#welcomeSecondaryButton:hover { background: @hover@; }
+QLabel#updateNoticeTitle { color: @text@; font-size: 14px; font-weight: 600; }
+QLabel#updateNoticeText { color: @text2@; font-size: 13px; }
+QPushButton#updateNoticeButton { background: @accent@; color: @accentText@; border: 1px solid @accent@; border-radius: 6px; padding: 6px 18px; font-size: 13px; font-weight: 600; min-width: 56px; }
+QPushButton#updateNoticeButton:hover { background: @accentHover@; border-color: @accentHover@; }
+QPushButton#updateNoticeButton:focus { border-color: @text@; }
+QPushButton#updateNoticeSecondaryButton { background: @button@; color: @text@; border: 1px solid @stroke@; border-radius: 6px; padding: 6px 18px; font-size: 13px; min-width: 56px; }
+QPushButton#updateNoticeSecondaryButton:hover { background: @hover@; }
+QPushButton#updateNoticeSecondaryButton:focus { border-color: @accent@; }
 QPushButton#launchCard { background: @base@; border: 1px solid @border@; border-radius: 8px; padding: 0px; text-align: left; }
 QPushButton#launchCard:hover { background: @hover@; border-color: @stroke@; }
 QPushButton#launchCard:pressed { background: @pressed@; }
